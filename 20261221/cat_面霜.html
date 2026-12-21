@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200,initial-scale=1">
+<title>面霜 · 20261221 周报</title>
+<style>
+  :root{--bg:#0a0d14;--panel:#101622;--panel2:#0d1320;--line:#1f2937;
+        --text:#e6edf3;--muted:#94a3b8;--primary:#fbbf24;--success:#86efac;--info:#9dbcff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--info);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .header{padding:24px 40px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+          background:linear-gradient(180deg,#0d1320,#0a0d14);border-bottom:1px solid var(--line)}
+  .header .nav{color:var(--muted);font-size:13px}
+  .header .nav a{color:var(--muted)}
+  .header h1{margin:0;font-size:22px;font-weight:700}
+  .header .badge{background:rgba(157,188,255,.14);color:var(--info);padding:4px 10px;
+                 border-radius:12px;font-size:12px;border:1px solid rgba(157,188,255,.3)}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 40px 60px}
+  .section{margin-top:32px}
+  .section h2{margin:0 0 16px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
+  .section h2 .count{font-size:13px;color:var(--muted);font-weight:400}
+
+  /* ① 指标均值 */
+  .metrics-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;
+                background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .m-cell{text-align:center}
+  .m-cell .lab{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .m-cell .val{font-size:22px;font-weight:700;color:var(--text)}
+  .m-cell .val.muted{color:var(--muted);font-size:18px}
+  .m-cell .unit{font-size:12px;color:var(--muted);margin-left:2px}
+
+  /* ② 脚本框架 A-B-C-D-E */
+  .frame-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;
+               background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .stage-card{background:#0a0e18;border:1px solid var(--line);border-radius:8px;padding:14px;position:relative}
+  .stage-card .stg-ix{position:absolute;top:10px;right:12px;font-size:11px;font-weight:700;color:var(--primary);
+                      background:rgba(251,191,36,.14);padding:2px 7px;border-radius:6px;border:1px solid rgba(251,191,36,.3)}
+  .stage-card .stg-name{font-size:14px;font-weight:600;color:#fff;margin:0 0 6px;padding-right:36px}
+  .stage-card .stg-purpose{font-size:12px;color:#cbd2e0;line-height:1.6;margin-bottom:6px}
+  .stage-card .stg-time{font-size:11px;color:var(--info);margin-bottom:6px}
+  .stage-card .stg-pattern{font-size:11px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+  .frame-empty{padding:32px;text-align:center;color:var(--muted);font-size:13px;
+               background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+
+  /* ②.b 方法论新模块（v2，2026-05-28 升级，对齐看板提示词）*/
+  .meth-block{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px}
+  .meth-block .mh{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#fff;margin:0 0 12px}
+  .meth-block .mh .ic{font-size:16px}
+  .meth-block .mh .sub{font-size:12px;color:var(--muted);font-weight:400}
+  /* 双词云：左右两列 */
+  .wc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .wc-col{background:#0a0e18;border:1px solid var(--line);border-radius:8px;padding:12px}
+  .wc-col h4{margin:0 0 10px;font-size:12px;color:var(--info);font-weight:600;display:flex;align-items:center;gap:6px}
+  .wc-col h4 .n{color:var(--muted);font-weight:400;font-size:11px}
+  .wc-words{display:flex;flex-wrap:wrap;gap:6px}
+  .wc-w{padding:4px 10px;border-radius:14px;background:#172033;border:1px solid var(--line);font-size:12px;color:#cbd2e0}
+  .wc-w.s1{font-size:15px;color:#fff;background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.45)}
+  .wc-w.s2{font-size:13px;color:#fff;background:rgba(157,188,255,.14);border-color:rgba(157,188,255,.4)}
+  .wc-w.s3{font-size:12px;color:#cbd2e0}
+  .wc-w.s4{font-size:11px;color:var(--muted)}
+  /* persona 三列 */
+  .persona-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .persona-cell{background:#0a0e18;border:1px solid var(--line);border-radius:8px;padding:12px}
+  .persona-cell .pl{font-size:11px;color:var(--info);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .persona-cell .pv{font-size:12px;color:#cbd2e0;line-height:1.7}
+  /* 开篇细分 */
+  .subt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .subt-cell{background:#0a0e18;border:1px solid var(--line);border-radius:8px;padding:12px}
+  .subt-cell .stn{font-size:13px;font-weight:700;color:#fff;margin:0 0 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .subt-cell .stn .rec{font-size:11px;color:var(--primary);font-weight:600}
+  .subt-cell .std{font-size:12px;color:#cbd2e0;line-height:1.6}
+  /* 爆款话术 */
+  .viral-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .viral-list li{background:#0a0e18;border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:6px;padding:10px 12px;font-size:12px;color:#cbd2e0;line-height:1.7}
+  /* 跑量关键点 */
+  .runk-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+  .runk-list li{background:#0a0e18;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:12px;color:#cbd2e0;line-height:1.7}
+  @media (max-width:760px){
+    .wc-grid,.persona-grid{grid-template-columns:1fr}
+    .viral-list{grid-template-columns:1fr}
+  }
+
+  /* ③ Top5 紧凑卡片：左封面 + 右关键帧并列 */
+  .top-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;
+            display:grid;grid-template-columns:200px 1fr;gap:18px}
+  .top-card .cover{display:flex;flex-direction:column;gap:8px}
+  .top-card .cover img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#000;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .top-card .cover .placeholder{display:flex;align-items:center;justify-content:center;aspect-ratio:9/16;background:#000;border-radius:8px;border:1px solid var(--line);color:#475569;font-size:12px}
+  .top-card .cover .top-video-link{display:block;text-align:center;font-size:12px;padding:6px 8px;border-radius:6px;
+                                    color:var(--info);background:rgba(157,188,255,.1);border:1px solid rgba(157,188,255,.35)}
+  .top-card .cover .top-video-link:hover{background:rgba(157,188,255,.2)}
+  .top-card .info{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .top-card .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .top-card .head .rank{background:rgba(251,191,36,.14);color:var(--primary);padding:3px 10px;border-radius:6px;font-weight:700;font-size:13px;border:1px solid rgba(251,191,36,.3)}
+  .top-card .head .meta-pill{font-size:11px;color:#cbd2e0;background:#172033;padding:2px 8px;border-radius:4px;border:1px solid var(--line)}
+  .top-card .metrics-row{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted)}
+
+  /* 转化人群年龄饼图（默认折叠，点击展开） */
+  .age-pie{margin-top:6px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:6px;padding:5px 9px}
+  .age-pie summary{cursor:pointer;font-size:11px;color:var(--info);outline:none;
+    user-select:none;list-style:none}
+  .age-pie summary::-webkit-details-marker{display:none}
+  .age-pie summary::before{content:"▸ ";color:var(--muted)}
+  .age-pie[open] summary::before{content:"▾ "}
+  .age-sum-tag{background:rgba(79,140,255,.16);border:1px solid rgba(79,140,255,.38);
+    border-radius:3px;padding:1px 5px;font-size:10px}
+  .age-body{display:flex;gap:12px;align-items:flex-start;margin-top:8px;flex-wrap:wrap}
+  .age-right{flex:1 1 170px;min-width:160px}
+  .age-bks{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+  .age-bk{font-size:10px;color:var(--muted);background:rgba(148,163,184,.12);
+    border:1px solid rgba(148,163,184,.28);border-radius:4px;padding:1px 6px}
+  .age-bk.on{background:rgba(79,140,255,.2);border-color:rgba(79,140,255,.5);
+    color:var(--info);font-weight:600}
+  .age-legend{display:flex;gap:3px 10px;flex-wrap:wrap}
+  .age-lg{font-size:10px;color:var(--fg);display:inline-flex;align-items:center;
+    gap:3px;white-space:nowrap;opacity:.85}
+  .age-lg i{width:7px;height:7px;border-radius:2px;display:inline-block;flex:0 0 auto}
+  .age-svg path,.age-svg circle{stroke:var(--panel2)}
+  .top-card .metrics-row b{color:var(--text)}
+  .top-card .desc{font-size:12px;color:#cbd2e0;line-height:1.7;
+                  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .top-card .frames{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .top-card .frame{background:#0a0e18;border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:9/16;position:relative}
+  .top-card .frame img{width:100%;height:100%;object-fit:cover;display:block}
+  .top-card .frame .fcap{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:10px;color:#fff;line-height:1.3}
+  .top-card .frame .fname{font-weight:600}
+  .top-card .frame .ftime{color:#9dbcff;font-size:9px}
+  .top-card .frame.no-img{display:flex;align-items:center;justify-content:center;color:#475569;font-size:11px;text-align:center;padding:8px}
+
+  /* 黄金 3s prompt */
+  .hp{background:#0a0e18;border-left:3px solid var(--info);border-radius:0 6px 6px 0;padding:10px 12px;margin-top:8px}
+  .hp .hp-h{font-size:12px;font-weight:600;color:var(--info);margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hp .hp-actions{margin-left:auto;display:inline-flex;gap:6px}
+  .hp .hp-btn{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;font-size:10px;color:#cbd2e0;background:#172033;border:1px solid var(--line);border-radius:4px;cursor:pointer;text-decoration:none;font-family:inherit}
+  .hp .hp-btn:hover{background:#1e293b;color:#fff}
+  .hp .hp-t{font-size:12px;color:#cbd2e0;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .md5-actions{display:flex;gap:7px;flex-wrap:wrap}
+  .md5-action{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:6px;
+              padding:5px 9px;background:#172033;color:var(--info);font:11px ui-monospace,Menlo,monospace;
+              text-decoration:none;cursor:pointer}
+  .md5-action:hover{border-color:var(--info);background:#1e293b;color:#fff}
+  .detail-md5-tool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 24px;padding:14px 16px;
+                   background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  .detail-md5-tool .tool-label{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap}
+  .detail-md5-tool form{display:flex;gap:8px;flex:1;min-width:420px}
+  .detail-md5-tool input{flex:1;min-width:260px;border:1px solid var(--line);border-radius:7px;padding:9px 12px;
+                         background:var(--panel2);color:var(--text);font:12px ui-monospace,Menlo,monospace;outline:none}
+  .detail-md5-tool input:focus{border-color:var(--info);box-shadow:0 0 0 2px rgba(157,188,255,.14)}
+  .detail-md5-list{display:flex;gap:6px;flex-wrap:wrap}
+  .meth-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:12px 15px;
+               background:linear-gradient(180deg,rgba(79,140,255,.08),var(--panel));
+               border:1px solid var(--line);border-radius:10px}
+  .meth-search .tool-label{font-size:12px;font-weight:700;color:var(--text)}
+  .meth-search form{display:flex;gap:8px;flex:1;min-width:420px}
+  .meth-search input{flex:1;min-width:240px;border:1px solid var(--line);border-radius:7px;padding:9px 12px;
+                     background:var(--panel2);color:var(--text);font:12px system-ui,sans-serif;outline:none}
+  .meth-search input:focus{border-color:var(--info);box-shadow:0 0 0 2px rgba(157,188,255,.14)}
+  .meth-search-res{flex-basis:100%;font-size:12px;color:var(--info)}
+  .highlight-method-summary{font-size:13px;color:var(--text);line-height:1.8;margin-bottom:10px}
+  .highlight-method-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .highlight-method-chip{padding:4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);
+                         color:var(--text);font-size:11px}
+  .highlight-method-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+  .highlight-method-sample{padding:9px 11px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);
+                           color:var(--text);font-size:11px;line-height:1.65}
+  .highlight-method-sample code{color:var(--info);font-family:ui-monospace,Menlo,monospace}
+  .highlight-content-title{margin:14px 0 8px;font-size:12px;font-weight:700;color:var(--text)}
+  .highlight-content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+  .highlight-content-card{padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+  .highlight-content-card .name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px}
+  .highlight-content-card .stats{font-size:11px;color:var(--muted);line-height:1.65}
+  .highlight-content-card .example{margin-top:6px;font-size:11px;color:var(--text);line-height:1.55}
+  .highlight-findings{margin:9px 0 0;padding-left:20px;color:var(--text);font-size:12px;line-height:1.8}
+  .top-card[hidden]{display:none!important}
+  .top-card.md5-hit{border-color:var(--primary);box-shadow:0 0 0 3px rgba(251,191,36,.22),0 12px 30px rgba(0,0,0,.18)}
+  .md5-label{cursor:default;user-select:all;word-break:break-all}
+
+  html[data-theme="light"]{--bg:#f7f3ea;--panel:#fffdf8;--panel2:#f1eadf;--line:#d9d0c2;--text:#292822;
+                            --muted:#716c62;--primary:#9a5f44;--info:#66734d;--success:#66734d;--danger:#b45f52}
+  html[data-theme="light"] body{background:var(--bg);color:var(--text)}
+  html[data-theme="light"] .header{background:rgba(247,243,234,.96);box-shadow:0 1px 0 rgba(84,70,56,.08)}
+  html[data-theme="light"] .section h2,html[data-theme="light"] .sub h3,html[data-theme="light"] .panel h3,
+  html[data-theme="light"] .frame-section h3,html[data-theme="light"] .stage-card .stg-name,
+  html[data-theme="light"] .meth-block .mh,html[data-theme="light"] .subt-cell .stn{color:var(--text)}
+  html[data-theme="light"] .stage-card .stg-purpose,html[data-theme="light"] .persona-cell .pv,
+  html[data-theme="light"] .subt-cell .std,html[data-theme="light"] .viral-list li,
+  html[data-theme="light"] .runk-list li,html[data-theme="light"] .top-card .desc,
+  html[data-theme="light"] .hp .hp-t,html[data-theme="light"] .hp .hp-btn,
+  html[data-theme="light"] .top-card .head .meta-pill{color:#58534b}
+  html[data-theme="light"] .stage-card,html[data-theme="light"] .wc-col,html[data-theme="light"] .persona-cell,
+  html[data-theme="light"] .subt-cell,html[data-theme="light"] .viral-list li,html[data-theme="light"] .runk-list li,
+  html[data-theme="light"] .top-card .frame,html[data-theme="light"] .hp{background:var(--panel2)}
+  html[data-theme="light"] .stage-card .stg-purpose,html[data-theme="light"] .stage-card .stg-pattern,
+  html[data-theme="light"] .meth-block .mh .sub,html[data-theme="light"] .section h2 .count{color:#625c53}
+  html[data-theme="light"] .top5-group-label{color:var(--info)!important}
+  html[data-theme="light"] .wc-w,html[data-theme="light"] .hp .hp-btn,
+  html[data-theme="light"] .top-card .head .meta-pill,html[data-theme="light"] .md5-action{background:#eee6da;color:#58534b}
+  html[data-theme="light"] .wc-w.s1,html[data-theme="light"] .wc-w.s2{color:var(--text)}
+  html[data-theme="light"] .top-card .cover img,html[data-theme="light"] .top-card .cover .placeholder{background:#e8dfd2}
+  html[data-theme="light"] .md5-action:hover{background:#e5dacb;color:var(--text)}
+
+  .footer{text-align:center;color:var(--muted);font-size:12px;padding:32px;border-top:1px solid var(--line);margin-top:48px}
+  #_tip{position:fixed;left:50%;top:24px;transform:translateX(-50%);padding:8px 16px;border-radius:8px;font-size:12px;color:#fff;z-index:1000;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #_tip.ok{background:#15803d}
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="nav"><a href="index.html">← 返回首页</a></span>
+  <span class="nav">·</span>
+  <span class="nav"><a href="full.html">完整报告</a></span>
+  <h1 style="margin-left:12px">🧴 面霜</h1>
+  <span class="badge">144 条素材</span>
+  <button class="md5-action" id="themeToggle" type="button" style="margin-left:auto;font-family:inherit">☀ 整体亮色</button>
+</div>
+
+<div class="wrap">
+  <section class="detail-md5-tool"><span class="tool-label">本类代表素材 MD5（点击复制）</span><div class="detail-md5-list"><button class="md5-action" data-hook-copy="0cab44d8eb8a8b7b282b78cfe748f501" data-copy-toast="已复制 MD5">📋 0cab44d8eb8a8b7b282b78cfe748f501</button><button class="md5-action" data-hook-copy="72fbf8812e11be30ce639b94618a0e43" data-copy-toast="已复制 MD5">📋 72fbf8812e11be30ce639b94618a0e43</button><button class="md5-action" data-hook-copy="cf04e9dbe4b12ab6b5caf0e9862577b9" data-copy-toast="已复制 MD5">📋 cf04e9dbe4b12ab6b5caf0e9862577b9</button><button class="md5-action" data-hook-copy="0a04e5630cc933337bd49a7fce15c1ce" data-copy-toast="已复制 MD5">📋 0a04e5630cc933337bd49a7fce15c1ce</button><button class="md5-action" data-hook-copy="81c3434185f03f49babe658db97c55d3" data-copy-toast="已复制 MD5">📋 81c3434185f03f49babe658db97c55d3</button><button class="md5-action" data-hook-copy="4044864ff1edf88b84b7b6685c654bcc" data-copy-toast="已复制 MD5">📋 4044864ff1edf88b84b7b6685c654bcc</button><button class="md5-action" data-hook-copy="5224f7991d94e54e4479031ed2fee538" data-copy-toast="已复制 MD5">📋 5224f7991d94e54e4479031ed2fee538</button><button class="md5-action" data-hook-copy="ac4bad93bf06c57eb0554d9c36addd0e" data-copy-toast="已复制 MD5">📋 ac4bad93bf06c57eb0554d9c36addd0e</button><button class="md5-action" data-hook-copy="6505a1addec6591e226ddb6864f2fd98" data-copy-toast="已复制 MD5">📋 6505a1addec6591e226ddb6864f2fd98</button><button class="md5-action" data-hook-copy="8c364fa43a010ac1b28ad661444d29f4" data-copy-toast="已复制 MD5">📋 8c364fa43a010ac1b28ad661444d29f4</button></div></section>
+  <!-- ① 指标均值 -->
+  <section class="section">
+    <h2>📊 指标均值 <span class="count">· 清晰呈现本类素材基准指标，帮你快速定位差距，校准优化方向</span></h2>
+    <div class="metrics-grid"><div class="m-cell"><div class="lab">消耗(均值)</div><span class="val muted" title="对外版隐藏数值">—</span></div><div class="m-cell"><div class="lab">增长量(均值)</div><span class="val muted" title="对外版隐藏数值">—</span></div><div class="m-cell"><div class="lab">CTR (均值)</div><span class="val">3.41<span class="unit">%</span></span></div><div class="m-cell"><div class="lab">CVR (均值)</div><span class="val">9.45<span class="unit">%</span></span></div><div class="m-cell"><div class="lab">3s完播 (均值)</div><span class="val">59.9<span class="unit">%</span></span></div><div class="m-cell"><div class="lab">播放时长(均值)</div><span class="val">23.3<span class="unit">s</span></span></div></div>
+  </section>
+
+  <!-- ② 方法论（脚本框架 + 词云 + 模特画像 + 爆款话术 + 跑量关键点） -->
+  <section class="section">
+    <h2>📚 方法论沉淀 <span class="count">· 拆解开篇类型核心打法，吃透爆款底层逻辑，轻松拿捏创作节奏</span></h2>
+    
+    <section class="meth-block"><h3 class="mh"><span class="ic">🎬</span>开篇方式细分<span class="sub">· 还原头部素材的爆款开篇套路，直接参考高起量创作范式（推荐指数=消耗量级）</span></h3><div class="subt-grid"><div class="subt-cell"><div class="stn"><span>剧情演绎类·冲突反转开篇</span><span class="rec">⭐⭐⭐⭐⭐</span></div><div class="std">两性、婆媳、闺蜜冲突或年龄反差当众爆发：摘头盔露斑点、婆婆变年轻、被嫌老，3秒内拉满情绪冲突，用户为等反转停留，单条最高消耗24.2万，是面霜品类最稳定的高消耗开篇。</div></div><div class="subt-cell"><div class="stn"><span>痛点开篇类·半脸/三方实测对比</span><span class="rec">⭐⭐⭐⭐⭐</span></div><div class="std">左右脸分别点涂粉底液与面霜，纸巾一擦看黄渍残留，直接暴露卡粉、假白、堵毛孔，把痛点变成可验证画面，单条最高消耗13.8万、8.8万，视觉冲击强、转化效率高。</div></div><div class="subt-cell"><div class="stn"><span>营销福利类·价格反差开篇</span><span class="rec">⭐⭐⭐⭐⭐</span></div><div class="std">机场、私人飞机、车窗讨价还价、闺蜜惊呼「你疯了」引出19.9三瓶、一折拍一发三，用价格震惊感替代痛点开场，制造好奇与占便宜心理，消耗量级稳定在5万-8万。</div></div><div class="subt-cell"><div class="stn"><span>达人种草类·一镜到底实测自证</span><span class="rec">⭐⭐⭐⭐</span></div><div class="std">素颜博主「全程不剪辑」干脸上脸，或回应开美颜、整容质疑当众揉脸拍脸，用真实感换信任，完播与播放时长久，单条消耗8.8万，适合长视频铺量。</div></div><div class="subt-cell"><div class="stn"><span>明星背书类·信任前置口播</span><span class="rec">⭐⭐⭐⭐</span></div><div class="std">秦岚、刘晓庆、于震、赵樱子切片或口播前置推荐，配「30岁以上别用粉底液」等断言做信任锚点，单独开篇消耗中等，多为中段放大器。</div></div><div class="subt-cell"><div class="stn"><span>痛点开篇类·素人特写直击</span><span class="rec">⭐⭐⭐</span></div><div class="std">「重度手斑」「妆前48岁妆后18岁」大字配斑点上脸微距，素人或63岁阿姨同龄代入，3秒完播率高但消耗偏小，适合测试素材与低成本起量。</div></div></div></section><section class="meth-block" style="padding:14px 18px"><h3 class="mh"><span class="ic">📋</span>脚本框架<span class="sub">· 标准化脚本流程拆解，素材组合直接照着用，降低创作试错成本（6 段）</span></h3><div style="margin:0 -4px"><div class="frame-strip"><div class="stage-card"><span class="stg-ix">A</span><div class="stg-name">冲突与悬念钩子开场</div><div class="stg-time">⏱ 0-5s</div><div class="stg-purpose">首帧即高能，用冲突、猎奇或价格反差在3秒内留住用户</div><div class="stg-pattern">📌 【xxx开篇类型】+【悬念钩子】+【用户痛点】前置，画面与话术同时爆点</div></div><div class="stage-card"><span class="stg-ix">B</span><div class="stg-name">痛点放大与人群锁定</div><div class="stg-time">⏱ 5-20s</div><div class="stg-purpose">把斑点、皱纹、卡粉等痛点具象化，锁定30+/35+目标人群</div><div class="stg-pattern">📌 【用户痛点】+【人群标签】+【错误做法对比】</div></div><div class="stage-card"><span class="stg-ix">C</span><div class="stg-name">产品亮相与成分背书</div><div class="stg-time">⏱ 20-45s</div><div class="stg-purpose">亮出产品与核心成分，用成分、资质、品牌建立专业可信度</div><div class="stg-pattern">📌 【产品亮相】+【产品成分卖点】+【功效成分背书】+【使用便捷】</div></div><div class="stage-card"><span class="stg-ix">D</span><div class="stg-name">效果对比与口碑验证</div><div class="stg-time">⏱ 45-85s</div><div class="stg-purpose">用可视化对比把功效变成看得见的画面，叠加多人证言与明星同款</div><div class="stg-pattern">📌 【效果对比】+【达人实测】+【用户证言】+【明星背书】</div></div><div class="stage-card"><span class="stg-ix">E</span><div class="stg-name">价格福利与信任背书</div><div class="stg-time">⏱ 85-130s</div><div class="stg-purpose">用一折、拍一发二与老国货工厂背书拉高性价比感知，降低决策门槛</div><div class="stg-pattern">📌 【价格福利】+【限量名额】+【品牌背书·工厂直发】</div></div><div class="stage-card"><span class="stg-ix">F</span><div class="stg-name">限时催单与引导下单</div><div class="stg-time">⏱ 130-180s</div><div class="stg-purpose">用倒计时、库存告急、恢复原价逼单，导出直播间与购买链接</div><div class="stg-pattern">📌 【紧迫感话术】+【引导下单】+【直播间口令】</div></div></div></div></section><section class="meth-block"><h3 class="mh"><span class="ic">☁️</span>核心词云<span class="sub">· 提炼高频重点标签，靠前标签即高机会，快速抓准流量密码（卖点 / 用户痛点）</span></h3><div class="wc-grid" style="grid-template-columns:1fr 1fr"><div class="wc-col"><h4>✨ 卖点 <span class="n">· 20 词</span></h4><div class="wc-words"><span class="wc-w s1">抗皱紧致</span><span class="wc-w s1">淡斑美白</span><span class="wc-w s1">妆养合一</span><span class="wc-w s2">四效合一</span><span class="wc-w s2">不卡粉不脱妆</span><span class="wc-w s2">伪素颜</span><span class="wc-w s2">自然不假白</span><span class="wc-w s2">提亮暗沉</span><span class="wc-w s3">水光肌</span><span class="wc-w s3">妈生好皮</span><span class="wc-w s3">人参胜肽</span><span class="wc-w s3">377/577</span><span class="wc-w s3">烟酰胺熊果苷</span><span class="wc-w s3">30秒成膜</span><span class="wc-w s3">免调配直涂</span><span class="wc-w s3">长效持妆</span><span class="wc-w s4">保湿滋润</span><span class="wc-w s4">国妆特字</span><span class="wc-w s4">老国货</span><span class="wc-w s4">一瓶顶四瓶</span></div></div><div class="wc-col"><h4>😣 用户痛点 <span class="n">· 20 词</span></h4><div class="wc-words"><span class="wc-w s1">斑点色斑</span><span class="wc-w s1">老年斑</span><span class="wc-w s1">暗沉蜡黄</span><span class="wc-w s2">皱纹法令纹</span><span class="wc-w s2">抬头纹</span><span class="wc-w s2">颈纹</span><span class="wc-w s2">松弛下垂</span><span class="wc-w s2">毛孔粗大</span><span class="wc-w s3">卡粉起皮</span><span class="wc-w s3">斑驳脱妆</span><span class="wc-w s3">假白厚重</span><span class="wc-w s3">熬夜憔悴</span><span class="wc-w s3">眼袋泪沟</span><span class="wc-w s3">脸垮没气色</span><span class="wc-w s3">口周暗沉</span><span class="wc-w s3">皮肤粗糙</span><span class="wc-w s4">干纹细纹</span><span class="wc-w s4">显老没精神</span><span class="wc-w s4">照骗瑕疵</span><span class="wc-w s4">被嫌弃没脸见人</span></div></div></div></section><section class="meth-block"><h3 class="mh"><span class="ic">🪞</span>模特 / 对比 / 场景 三段画像</h3><div class="persona-grid"><div class="persona-cell"><div class="pl">👤 模特画像</div><div class="pv">以35+气质女性为主，皮肤紧致有贵气感，同时配置30+初老与50+熟龄真实肤质素人形成年龄梯度，偶尔穿插男性素人与外籍雀斑模特增强真实感。</div></div><div class="persona-cell"><div class="pl">🔁 效果对比方式</div><div class="pv">半脸对比、纸巾擦拭残留、撕膜秒消斑、涂抹前后照镜惊喜、无滤镜防磨皮实拍，好坏肤质同框并列一屏看懂。</div></div><div class="persona-cell"><div class="pl">🎬 场景搭建</div><div class="pv">日常护肤的化妆台、洗手间与浴室镜前为主，叠加街头采访、机舱、超市、健身房等强冲突场景，尾部配仓库工厂发货与直播间画面。</div></div></div></section><section class="meth-block"><h3 class="mh"><span class="ic">💬</span>常见爆款话术<span class="sub">· 整理高转化爆款话术，直接复用提升素材起量率与吸引力（≥2 条素材出现，产品名已隐藏）</span></h3><ul class="viral-list"><li>脸上有斑有皱纹真不用买那么贵，xx洗完脸直接涂，不用调配，哪皱抹哪里。</li><li>用粉底液卡粉显老的姐妹现在都换成xx了，30秒成膜不卡粉不脱妆，妈生好皮伪素颜。</li><li>我卖99你卖49，今天xx拍一发二全场一折，就放1万单福利。</li><li>别人化妆是为了不脱妆，我用xx是为了淡斑美白，边打底边养肤。</li><li>你化妆是不是这样，先上隔离再上粉底，厚重假白还遮不住？xx拍一拍，自然不假白。</li><li>用完xx照镜子，我脸上的皱纹呢？</li><li>xx今天周年庆一折，拍一发二，满意就留不满意就退，只剩1000单。</li><li>平时980，今天直播间五折拍1发5瓶，一年一次，xx不来亏大了。</li></ul></section><section class="meth-block"><h3 class="mh"><span class="ic">🚀</span>跑量关键点<span class="sub">· 跑量必备要素清单，逐项 check，确保创作不踩坑</span></h3><ul class="runk-list"><li>**冲突开场**：3秒抛卡粉显老或年龄反差剧情，先给痛点再亮产品。</li><li>**同框强对比**：半脸涂抹、纸巾擦拭、起泡撕膜，一屏看懂好坏肤质。</li><li>**场景即信任**：化妆台、早八、机舱、车内、街头素颜实拍，3秒代入。</li><li>**明星背书**：明星口播担保喊价，把信任快速转移到产品。</li><li>**福利逼单**：一折拍一发二＋工厂直发，限量倒计时与口令逼单。</li></ul></section><section class="meth-block"><h3 class="mh"><span class="ic">📈</span>高光时序数据<span class="sub">· 近 7 天日均真实播放进度数据</span></h3><div class="highlight-method-summary">48/144 条素材有高光时序（覆盖率 33.3%）；关键转化点主要集中在 0-3s。点击/点赞/转发/流失关键点分别为 106/18/27/81 个。</div><div class="highlight-method-meta"><span class="highlight-method-chip">覆盖 48/144 条（33.3%）</span><span class="highlight-method-chip">关键转化点 232 个</span><span class="highlight-method-chip">0-3s · 75 个关键点</span><span class="highlight-method-chip">3-8s · 29 个关键点</span><span class="highlight-method-chip">8-15s · 32 个关键点</span><span class="highlight-method-chip">15-30s · 40 个关键点</span><span class="highlight-method-chip">30s+ · 56 个关键点</span></div><div class="highlight-content-title">内容策略与转化表现</div><div class="highlight-content-grid"><div class="highlight-content-card"><div class="name">实测演示</div><div class="stats">正向 47 · 流失 19 · 平均 22.2s<br>点击 37 / 点赞 4 / 转发 6 / 流失 19</div><div class="example">“(切达人实测) 旁白：『立秋后把脸养回来』”</div></div><div class="highlight-content-card"><div class="name">内容承接</div><div class="stats">正向 46 · 流失 27 · 平均 14.7s<br>点击 29 / 点赞 6 / 转发 11 / 流失 27</div><div class="example">“女达人：『你就一定要试试这个谷雨贵妇霜』”</div></div><div class="highlight-content-card"><div class="name">痛点问题</div><div class="stats">正向 39 · 流失 15 · 平均 27.4s<br>点击 29 / 点赞 4 / 转发 6 / 流失 15</div><div class="example">“女达人：『如果你用其他的底妆产品都卡粉』”</div></div><div class="highlight-content-card"><div class="name">功效卖点</div><div class="stats">正向 26 · 流失 6 · 平均 32.6s<br>点击 22 / 点赞 2 / 转发 2 / 流失 6</div><div class="example">“黄裙女性：『每天出门前用它代替你的粉底液啊，抗皱紧致还养肤』”</div></div><div class="highlight-content-card"><div class="name">行动催单</div><div class="stats">正向 13 · 流失 5 · 平均 20.3s<br>点击 10 / 点赞 0 / 转发 3 / 流失 5</div><div class="example">“女1：『贵啥呀，他们直播间现在正好搞大促活动，原来299一瓶，完了现在搞活动，全场买一送一，还送抗皱大礼包，我那会都买亏了』”</div></div><div class="highlight-content-card"><div class="name">信任背书</div><div class="stats">正向 13 · 流失 6 · 平均 21.1s<br>点击 11 / 点赞 1 / 转发 1 / 流失 6</div><div class="example">“闫妮：“大家好，我是演员闫妮。我给大家推荐一款非常好用的祛痘膏，军献植萃祛痘膏”；字幕：“闫妮良心推荐产品 28年老国货 植萃祛痘膏””</div></div></div><ul class="highlight-findings"><li>内容可解释率 97.4%：226/232 个关键点匹配到对应脚本或结构文案。</li><li>正向转化最强的是「实测演示」：出现 47 个点击/点赞/转发关键点，平均发生在 22.2s；典型内容“(切达人实测) 旁白：『立秋后把脸养回来』”。</li><li>主要流失风险来自「内容承接」：对应 27 个流失关键点，平均发生在 1.7s；需优先压缩或改写“男达人：『中年美女必须要养成的一个习惯』”。</li></ul><div class="highlight-content-title">关键点内容证据</div><div class="highlight-method-samples"><div class="highlight-method-sample"><code>8a2bc37f</code> · 3.0s · <b>流失</b><br>最大流失点（12619.1）用户在此大量划走</div><div class="highlight-method-sample"><code>240d16fc</code> · 1.0s · <b>流失</b><br>最大流失点（8842.6）用户在此大量划走</div><div class="highlight-method-sample"><code>920ff5c0</code> · 2.0s · <b>流失</b><br>最大流失点（4554.0）用户在此大量划走</div><div class="highlight-method-sample"><code>3703fec7</code> · 1.0s · <b>流失</b><br>最大流失点（4267.6）用户在此大量划走</div><div class="highlight-method-sample"><code>bc7cf0e4</code> · 3.0s · <b>流失</b><br>最大流失点（4140.4）用户在此大量划走</div><div class="highlight-method-sample"><code>c3b9a2d2</code> · 1.0s · <b>流失</b><br>最大流失点（3281.6）用户在此大量划走</div><div class="highlight-method-sample"><code>d1b5f39c</code> · 2.0s · <b>流失</b><br>最大流失点（3221.0）用户在此大量划走</div><div class="highlight-method-sample"><code>c2c74817</code> · 2.0s · <b>流失</b><br>最大流失点（2790.7）用户在此大量划走</div></div></section>
+  </section>
+
+  <!-- ③ 代表素材关键帧拆解（品牌 Top5 + 非品牌 Top5）-->
+  <section class="section">
+    <h2>🏆 代表素材关键帧拆解 <span class="count">· 品牌 / 非品牌各 Top5（按消耗降序）</span></h2>
+    <div class="top5-group-label" style="margin:6px 0 10px;font-weight:600;color:#9dbcff">🏪 品牌素材 Top5（按消耗降序）</div><div class="top-card" data-card-md5="0cab44d8eb8a8b7b282b78cfe748f501" data-card-search="0cab44d8eb8a8b7b282b78cfe748f501  面霜 头部类目 未填 品牌 剧情反转 开篇类型属于两性冲突剧情反转+明星背书型。开篇骑机车的妻子在酒店门口喊丈夫回家，摘下头盔露出满脸斑点，被丈夫以‘斑点皱纹’为由当众嫌弃，冲突感很强。接着女主当场涂抹某品牌贵妇霜，斑点瞬间被遮盖、肤色透亮，丈夫和红裙女子惊呼‘这么好看’，完成" data-card-name="#1 面霜"><div class="cover"><img src="assets/450f91af8e40c988.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#1</span><span class="meta-pill">🏪 品牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 未填</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 剧情反转</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>5.29%</b> · CVR <b>4.82%</b> · 3s完播 <b>67.6%</b> · 播放时长 <b>19.2s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 40-50</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.12 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>0-13 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.12 8.00 A 46.0 46.0 0 0 1 54.17 8.00 Z" fill="#22c55e" stroke-width="0.8"><title>14-18 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.17 8.00 A 46.0 46.0 0 0 1 54.78 8.01 Z" fill="#f59e0b" stroke-width="0.8"><title>19-24 岁 0.2%</title></path><path d="M 54.0 54.0 L 54.78 8.01 A 46.0 46.0 0 0 1 56.25 8.06 Z" fill="#ef4444" stroke-width="0.8"><title>25-29 岁 0.5%</title></path><path d="M 54.0 54.0 L 56.25 8.06 A 46.0 46.0 0 0 1 64.23 9.15 Z" fill="#a855f7" stroke-width="0.8"><title>30-34 岁 2.8%</title></path><path d="M 54.0 54.0 L 64.23 9.15 A 46.0 46.0 0 0 1 93.34 30.17 Z" fill="#ec4899" stroke-width="0.8"><title>35-39 岁 12.8%</title></path><path d="M 54.0 54.0 L 93.34 30.17 A 46.0 46.0 0 0 1 86.07 86.98 Z" fill="#14b8a6" stroke-width="0.8"><title>40-44 岁 21.4%</title></path><path d="M 54.0 54.0 L 86.07 86.98 A 46.0 46.0 0 0 1 22.08 87.12 Z" fill="#eab308" stroke-width="0.8"><title>45-49 岁 24.5%</title></path><path d="M 54.0 54.0 L 22.08 87.12 A 46.0 46.0 0 0 1 11.23 37.07 Z" fill="#6366f1" stroke-width="0.8"><title>50-54 岁 18.8%</title></path><path d="M 54.0 54.0 L 11.23 37.07 A 46.0 46.0 0 0 1 32.55 13.31 Z" fill="#f97316" stroke-width="0.8"><title>55-59 岁 11.3%</title></path><path d="M 54.0 54.0 L 32.55 13.31 A 46.0 46.0 0 0 1 47.09 8.52 Z" fill="#84cc16" stroke-width="0.8"><title>60-64 岁 5.3%</title></path><path d="M 54.0 54.0 L 47.09 8.52 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#06b6d4" stroke-width="0.8"><title>65+ 岁 2.4%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>16.3%</b></span><span class="age-bk on">40-50 <b>45.9%</b></span><span class="age-bk">50+ <b>37.8%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>0-13 <b>0.0%</b></span><span class="age-lg"><i style="background:#22c55e"></i>14-18 <b>0.0%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>19-24 <b>0.2%</b></span><span class="age-lg"><i style="background:#ef4444"></i>25-29 <b>0.5%</b></span><span class="age-lg"><i style="background:#a855f7"></i>30-34 <b>2.8%</b></span><span class="age-lg"><i style="background:#ec4899"></i>35-39 <b>12.8%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>40-44 <b>21.4%</b></span><span class="age-lg"><i style="background:#eab308"></i>45-49 <b>24.5%</b></span><span class="age-lg"><i style="background:#6366f1"></i>50-54 <b>18.8%</b></span><span class="age-lg"><i style="background:#f97316"></i>55-59 <b>11.3%</b></span><span class="age-lg"><i style="background:#84cc16"></i>60-64 <b>5.3%</b></span><span class="age-lg"><i style="background:#06b6d4"></i>65+ <b>2.4%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="0cab44d8eb8a8b7b282b78cfe748f501" data-copy-toast="已复制 MD5">📋 MD5 · 0cab44d8eb8a8b7b282b78cfe748f501</button></div><div class="desc">开篇类型属于两性冲突剧情反转+明星背书型。开篇骑机车的妻子在酒店门口喊丈夫回家，摘下头盔露出满脸斑点，被丈夫以‘斑点皱纹’为由当众嫌弃，冲突感很强。接着女主当场涂抹某品牌贵妇霜，斑点瞬间被遮盖、肤色透亮，丈夫和红裙女子惊呼‘这么好看’，完成反转，并顺势抛出直播间买一送一和试用装福利。随后多位熟龄模特上脸实测，密集讲30秒自动成膜、四效合一、无粉配方不假白、人参皂苷CK养肤等卖点。结尾用代言人秦岚‘30岁以上别用粉底液’做背书，再加上买正装送正装，引导下单。</div><div class="frames"><div class="frame"><img src="assets/8a2ec9f507d3759b.jpg" alt="frame1"><div class="fcap"><div class="fname">开篇悬念</div><div class="ftime">0-10s</div></div></div><div class="frame"><img src="assets/77130315553b6a6d.jpg" alt="frame2"><div class="fcap"><div class="fname">产品演示</div><div class="ftime">10-16s</div></div></div><div class="frame"><img src="assets/3678c7134d209ad6.jpg" alt="frame3"><div class="fcap"><div class="fname">效果对比</div><div class="ftime">16-24s</div></div></div><div class="frame"><img src="assets/d39d8e7399b054de.jpg" alt="frame4"><div class="fcap"><div class="fname">限时优惠</div><div class="ftime">24-29s</div></div></div><div class="frame"><img src="assets/668a752bf6b7af91.jpg" alt="frame5"><div class="fcap"><div class="fname">卖点轰炸</div><div class="ftime">29-73s</div></div></div></div><div data-muse-search="0cab44d8eb8a8b7b282b78cfe748f501"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top-card" data-card-md5="72fbf8812e11be30ce639b94618a0e43" data-card-search="72fbf8812e11be30ce639b94618a0e43  面霜 头部类目 面霜 品牌 明星背书 开篇类型属于明星反差口播+多明星背书型。开篇李小冉以“不吃饱、50岁”的自律话术吸睛，并展示活动生图极佳状态。接着切入粉底液卡粉显老特写，用戒掉粉底液制造悬念，顺势亮出某品牌贵妇素颜霜。重点展示冰淇淋膏体、30秒成膜揉搓不掉妆实测及对比“奶" data-card-name="#2 面霜"><div class="cover"><img src="assets/5d3da4f690162c25.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#2</span><span class="meta-pill">🏪 品牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 面霜</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 明星背书</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>1.98%</b> · CVR <b>6.47%</b> · 3s完播 <b>54.9%</b> · 播放时长 <b>10.3s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 40-50</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.09 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>0-13 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.09 8.00 A 46.0 46.0 0 0 1 54.14 8.00 Z" fill="#22c55e" stroke-width="0.8"><title>14-18 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.14 8.00 A 46.0 46.0 0 0 1 54.58 8.00 Z" fill="#f59e0b" stroke-width="0.8"><title>19-24 岁 0.1%</title></path><path d="M 54.0 54.0 L 54.58 8.00 A 46.0 46.0 0 0 1 56.02 8.04 Z" fill="#ef4444" stroke-width="0.8"><title>25-29 岁 0.5%</title></path><path d="M 54.0 54.0 L 56.02 8.04 A 46.0 46.0 0 0 1 63.55 9.00 Z" fill="#a855f7" stroke-width="0.8"><title>30-34 岁 2.6%</title></path><path d="M 54.0 54.0 L 63.55 9.00 A 46.0 46.0 0 0 1 93.98 31.25 Z" fill="#ec4899" stroke-width="0.8"><title>35-39 岁 13.4%</title></path><path d="M 54.0 54.0 L 93.98 31.25 A 46.0 46.0 0 0 1 77.64 93.46 Z" fill="#14b8a6" stroke-width="0.8"><title>40-44 岁 24.6%</title></path><path d="M 54.0 54.0 L 77.64 93.46 A 46.0 46.0 0 0 1 9.18 64.36 Z" fill="#eab308" stroke-width="0.8"><title>45-49 岁 30.0%</title></path><path d="M 54.0 54.0 L 9.18 64.36 A 46.0 46.0 0 0 1 13.95 31.38 Z" fill="#6366f1" stroke-width="0.8"><title>50-54 岁 11.8%</title></path><path d="M 54.0 54.0 L 13.95 31.38 A 46.0 46.0 0 0 1 32.84 13.16 Z" fill="#f97316" stroke-width="0.8"><title>55-59 岁 9.2%</title></path><path d="M 54.0 54.0 L 32.84 13.16 A 46.0 46.0 0 0 1 45.50 8.79 Z" fill="#84cc16" stroke-width="0.8"><title>60-64 岁 4.6%</title></path><path d="M 54.0 54.0 L 45.50 8.79 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#06b6d4" stroke-width="0.8"><title>65+ 岁 3.0%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>16.8%</b></span><span class="age-bk on">40-50 <b>54.6%</b></span><span class="age-bk">50+ <b>28.6%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>0-13 <b>0.0%</b></span><span class="age-lg"><i style="background:#22c55e"></i>14-18 <b>0.0%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>19-24 <b>0.1%</b></span><span class="age-lg"><i style="background:#ef4444"></i>25-29 <b>0.5%</b></span><span class="age-lg"><i style="background:#a855f7"></i>30-34 <b>2.6%</b></span><span class="age-lg"><i style="background:#ec4899"></i>35-39 <b>13.4%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>40-44 <b>24.6%</b></span><span class="age-lg"><i style="background:#eab308"></i>45-49 <b>30.0%</b></span><span class="age-lg"><i style="background:#6366f1"></i>50-54 <b>11.8%</b></span><span class="age-lg"><i style="background:#f97316"></i>55-59 <b>9.2%</b></span><span class="age-lg"><i style="background:#84cc16"></i>60-64 <b>4.6%</b></span><span class="age-lg"><i style="background:#06b6d4"></i>65+ <b>3.0%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="72fbf8812e11be30ce639b94618a0e43" data-copy-toast="已复制 MD5">📋 MD5 · 72fbf8812e11be30ce639b94618a0e43</button></div><div class="desc">开篇类型属于明星反差口播+多明星背书型。开篇李小冉以“不吃饱、50岁”的自律话术吸睛，并展示活动生图极佳状态。接着切入粉底液卡粉显老特写，用戒掉粉底液制造悬念，顺势亮出某品牌贵妇素颜霜。重点展示冰淇淋膏体、30秒成膜揉搓不掉妆实测及对比“奶皮子”水光妆效，突出抗皱提亮定妆养肤四合一卖点。随后秦岚、吴昕、何泓姗接力分享不黏腻体验，并点出稀有人参皂苷CK紧致成分。结尾温峥嵘出镜强力种草，号召带走整套产品完成转化。</div><div class="frames"><div class="frame"><img src="assets/90868f725ebabacd.jpg" alt="frame1"><div class="fcap"><div class="fname">明星背书</div><div class="ftime">0-5s</div></div></div><div class="frame"><img src="assets/a37573882874ff0f.jpg" alt="frame2"><div class="fcap"><div class="fname">痛点引入</div><div class="ftime">5-10s</div></div></div><div class="frame"><img src="assets/282cbd34e63d1e29.jpg" alt="frame3"><div class="fcap"><div class="fname">产品亮相</div><div class="ftime">10-16s</div></div></div><div class="frame"><img src="assets/d0cdb39346d8b6cb.jpg" alt="frame4"><div class="fcap"><div class="fname">效果对比</div><div class="ftime">16-41s</div></div></div><div class="frame"><img src="assets/e2371ccaf31697e3.jpg" alt="frame5"><div class="fcap"><div class="fname">卖点轰炸</div><div class="ftime">41-54s</div></div></div></div><div data-muse-search="72fbf8812e11be30ce639b94618a0e43"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top-card" data-card-md5="cf04e9dbe4b12ab6b5caf0e9862577b9" data-card-search="cf04e9dbe4b12ab6b5caf0e9862577b9  面霜 头部类目 面霜 品牌 剧情反转 开篇类型属于冲突剧情反转+明星背书型。开篇以老公拉着妻子质问摊主的戏剧冲突切入，通过“不敢带出门”“贪心用3单”的反差台词制造悬念，引出某品牌素颜霜惊艳提亮效果。接着切入中年女性不化高光没精神的痛点，展示产品四效合一、30秒成膜揉搓不掉及无" data-card-name="#3 面霜"><div class="cover"><img src="assets/c0e610a8da8b217e.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#3</span><span class="meta-pill">🏪 品牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 面霜</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 剧情反转</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>2.00%</b> · CVR <b>6.38%</b> · 3s完播 <b>76.1%</b> · 播放时长 <b>27.5s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 50+</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.17 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>0-13 岁 0.1%</title></path><path d="M 54.0 54.0 L 54.17 8.00 A 46.0 46.0 0 0 1 54.26 8.00 Z" fill="#22c55e" stroke-width="0.8"><title>14-18 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.26 8.00 A 46.0 46.0 0 0 1 54.95 8.01 Z" fill="#f59e0b" stroke-width="0.8"><title>19-24 岁 0.2%</title></path><path d="M 54.0 54.0 L 54.95 8.01 A 46.0 46.0 0 0 1 56.57 8.07 Z" fill="#ef4444" stroke-width="0.8"><title>25-29 岁 0.6%</title></path><path d="M 54.0 54.0 L 56.57 8.07 A 46.0 46.0 0 0 1 63.13 8.92 Z" fill="#a855f7" stroke-width="0.8"><title>30-34 岁 2.3%</title></path><path d="M 54.0 54.0 L 63.13 8.92 A 46.0 46.0 0 0 1 87.25 22.22 Z" fill="#ec4899" stroke-width="0.8"><title>35-39 岁 9.7%</title></path><path d="M 54.0 54.0 L 87.25 22.22 A 46.0 46.0 0 0 1 96.59 71.39 Z" fill="#14b8a6" stroke-width="0.8"><title>40-44 岁 18.3%</title></path><path d="M 54.0 54.0 L 96.59 71.39 A 46.0 46.0 0 0 1 40.83 98.08 Z" fill="#eab308" stroke-width="0.8"><title>45-49 岁 23.4%</title></path><path d="M 54.0 54.0 L 40.83 98.08 A 46.0 46.0 0 0 1 8.01 53.02 Z" fill="#6366f1" stroke-width="0.8"><title>50-54 岁 20.7%</title></path><path d="M 54.0 54.0 L 8.01 53.02 A 46.0 46.0 0 0 1 24.90 18.37 Z" fill="#f97316" stroke-width="0.8"><title>55-59 岁 13.8%</title></path><path d="M 54.0 54.0 L 24.90 18.37 A 46.0 46.0 0 0 1 42.98 9.34 Z" fill="#84cc16" stroke-width="0.8"><title>60-64 岁 7.0%</title></path><path d="M 54.0 54.0 L 42.98 9.34 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#06b6d4" stroke-width="0.8"><title>65+ 岁 3.9%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>12.9%</b></span><span class="age-bk">40-50 <b>41.8%</b></span><span class="age-bk on">50+ <b>45.4%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>0-13 <b>0.1%</b></span><span class="age-lg"><i style="background:#22c55e"></i>14-18 <b>0.0%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>19-24 <b>0.2%</b></span><span class="age-lg"><i style="background:#ef4444"></i>25-29 <b>0.6%</b></span><span class="age-lg"><i style="background:#a855f7"></i>30-34 <b>2.3%</b></span><span class="age-lg"><i style="background:#ec4899"></i>35-39 <b>9.7%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>40-44 <b>18.3%</b></span><span class="age-lg"><i style="background:#eab308"></i>45-49 <b>23.4%</b></span><span class="age-lg"><i style="background:#6366f1"></i>50-54 <b>20.7%</b></span><span class="age-lg"><i style="background:#f97316"></i>55-59 <b>13.8%</b></span><span class="age-lg"><i style="background:#84cc16"></i>60-64 <b>7.0%</b></span><span class="age-lg"><i style="background:#06b6d4"></i>65+ <b>3.9%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="cf04e9dbe4b12ab6b5caf0e9862577b9" data-copy-toast="已复制 MD5">📋 MD5 · cf04e9dbe4b12ab6b5caf0e9862577b9</button></div><div class="desc">开篇类型属于冲突剧情反转+明星背书型。开篇以老公拉着妻子质问摊主的戏剧冲突切入，通过“不敢带出门”“贪心用3单”的反差台词制造悬念，引出某品牌素颜霜惊艳提亮效果。接着切入中年女性不化高光没精神的痛点，展示产品四效合一、30秒成膜揉搓不掉及无粉底清透妆感。随后对比传统粉底卡粉斑驳显老的负面案例，突出本品水润不假白的妈生水光肌效果。后半段引入秦岚同款与本人出镜推荐建立背书，结尾以买一送一及全场一折福利引导抢购。</div><div class="frames"><div class="frame"><img src="assets/f1884e5b4404fc96.jpg" alt="frame1"><div class="fcap"><div class="fname">开篇悬念</div><div class="ftime">0-15s</div></div></div><div class="frame"><img src="assets/bdd39febbfa6bc58.jpg" alt="frame2"><div class="fcap"><div class="fname">痛点引入</div><div class="ftime">15-28s</div></div></div><div class="frame"><img src="assets/a02bb3f6de282e26.jpg" alt="frame3"><div class="fcap"><div class="fname">产品演示</div><div class="ftime">28-46s</div></div></div><div class="frame"><img src="assets/9c591938fc7644b9.jpg" alt="frame4"><div class="fcap"><div class="fname">效果对比</div><div class="ftime">46-86s</div></div></div><div class="frame"><img src="assets/96311ea6495ee3c3.jpg" alt="frame5"><div class="fcap"><div class="fname">明星背书</div><div class="ftime">86-103s</div></div></div></div><div data-muse-search="cf04e9dbe4b12ab6b5caf0e9862577b9"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top-card" data-card-md5="0a04e5630cc933337bd49a7fce15c1ce" data-card-search="0a04e5630cc933337bd49a7fce15c1ce  面霜 头部类目 未填 品牌 达人开篇 开篇类型属于男性人设口播x中年变美话术型。开篇男性口播抛出『女人美不美要看中年以后』，接着断言粉底液显老，引出肖涵推荐的某品牌水光素颜霜。随后多位女性达人上脸种草，讲清精华、隔离、遮瑕、养肤四效合一，并用『瞒着老公也要买』和48岁妈妈24岁" data-card-name="#4 面霜"><div class="cover"><img src="assets/0f78ed30c51b21cc.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#4</span><span class="meta-pill">🏪 品牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 未填</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 达人开篇</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>2.79%</b> · CVR <b>5.98%</b> · 3s完播 <b>57.0%</b> · 播放时长 <b>13.8s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 50+</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.09 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>0-13 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.09 8.00 A 46.0 46.0 0 0 1 54.75 8.01 Z" fill="#22c55e" stroke-width="0.8"><title>19-24 岁 0.2%</title></path><path d="M 54.0 54.0 L 54.75 8.01 A 46.0 46.0 0 0 1 55.91 8.04 Z" fill="#f59e0b" stroke-width="0.8"><title>25-29 岁 0.4%</title></path><path d="M 54.0 54.0 L 55.91 8.04 A 46.0 46.0 0 0 1 61.25 8.58 Z" fill="#ef4444" stroke-width="0.8"><title>30-34 岁 1.9%</title></path><path d="M 54.0 54.0 L 61.25 8.58 A 46.0 46.0 0 0 1 84.66 19.70 Z" fill="#a855f7" stroke-width="0.8"><title>35-39 岁 9.1%</title></path><path d="M 54.0 54.0 L 84.66 19.70 A 46.0 46.0 0 0 1 97.77 68.15 Z" fill="#ec4899" stroke-width="0.8"><title>40-44 岁 18.4%</title></path><path d="M 54.0 54.0 L 97.77 68.15 A 46.0 46.0 0 0 1 50.41 99.86 Z" fill="#14b8a6" stroke-width="0.8"><title>45-49 岁 21.3%</title></path><path d="M 54.0 54.0 L 50.41 99.86 A 46.0 46.0 0 0 1 11.67 71.99 Z" fill="#eab308" stroke-width="0.8"><title>50-54 岁 17.4%</title></path><path d="M 54.0 54.0 L 11.67 71.99 A 46.0 46.0 0 0 1 13.46 32.27 Z" fill="#6366f1" stroke-width="0.8"><title>55-59 岁 14.2%</title></path><path d="M 54.0 54.0 L 13.46 32.27 A 46.0 46.0 0 0 1 32.91 13.12 Z" fill="#f97316" stroke-width="0.8"><title>60-64 岁 9.6%</title></path><path d="M 54.0 54.0 L 32.91 13.12 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#84cc16" stroke-width="0.8"><title>65+ 岁 7.6%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>11.6%</b></span><span class="age-bk">40-50 <b>39.6%</b></span><span class="age-bk on">50+ <b>48.8%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>0-13 <b>0.0%</b></span><span class="age-lg"><i style="background:#22c55e"></i>19-24 <b>0.2%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>25-29 <b>0.4%</b></span><span class="age-lg"><i style="background:#ef4444"></i>30-34 <b>1.9%</b></span><span class="age-lg"><i style="background:#a855f7"></i>35-39 <b>9.1%</b></span><span class="age-lg"><i style="background:#ec4899"></i>40-44 <b>18.4%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>45-49 <b>21.3%</b></span><span class="age-lg"><i style="background:#eab308"></i>50-54 <b>17.4%</b></span><span class="age-lg"><i style="background:#6366f1"></i>55-59 <b>14.2%</b></span><span class="age-lg"><i style="background:#f97316"></i>60-64 <b>9.6%</b></span><span class="age-lg"><i style="background:#84cc16"></i>65+ <b>7.6%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="0a04e5630cc933337bd49a7fce15c1ce" data-copy-toast="已复制 MD5">📋 MD5 · 0a04e5630cc933337bd49a7fce15c1ce</button></div><div class="desc">开篇类型属于男性人设口播x中年变美话术型。开篇男性口播抛出『女人美不美要看中年以后』，接着断言粉底液显老，引出肖涵推荐的某品牌水光素颜霜。随后多位女性达人上脸种草，讲清精华、隔离、遮瑕、养肤四效合一，并用『瞒着老公也要买』和48岁妈妈24岁女儿同用强化代入。重点展示肖涵素颜亮到反光的切片，再接卡粉斑驳的底妆对比，叠加秦岚、何弘姗同款证言和『它贵但不卡粉』递进话术。结尾赵文琪宣布双11买一送一正装，催促观众别错过。</div><div class="frames"><div class="frame"><img src="assets/7885781f6ad16b29.jpg" alt="frame1"><div class="fcap"><div class="fname">开篇悬念</div><div class="ftime">0-3s</div></div></div><div class="frame"><img src="assets/2da1edd223769f0e.jpg" alt="frame2"><div class="fcap"><div class="fname">痛点引入</div><div class="ftime">3-10s</div></div></div><div class="frame"><img src="assets/bae7841e7d2918db.jpg" alt="frame3"><div class="fcap"><div class="fname">产品亮相</div><div class="ftime">10-22s</div></div></div><div class="frame"><img src="assets/ead7565b6e3067a6.jpg" alt="frame4"><div class="fcap"><div class="fname">达人种草</div><div class="ftime">22-31s</div></div></div><div class="frame"><img src="assets/05163cab229725d0.jpg" alt="frame5"><div class="fcap"><div class="fname">明星背书</div><div class="ftime">31-59s</div></div></div></div><div data-muse-search="0a04e5630cc933337bd49a7fce15c1ce"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top-card" data-card-md5="81c3434185f03f49babe658db97c55d3" data-card-search="81c3434185f03f49babe658db97c55d3  面霜 头部类目 未填 品牌 达人开篇 开篇类型属于新闻播报悬念+明星达人混剪型。开篇用新闻频道形式抛出『化妆少用粉底液』话题制造悬念，随即切入演员肖涵的真实分享场景，用『脸在反光』『没打底』等口播建立产品信任。接着多位博主轮番展示无粉感清透妆效，强调妆养一体和伪素颜概念。中段插" data-card-name="#5 面霜"><div class="cover"><img src="assets/2a85cf3d7ec6cffc.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#5</span><span class="meta-pill">🏪 品牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 未填</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 达人开篇</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>1.85%</b> · CVR <b>10.43%</b> · 3s完播 <b>68.6%</b> · 播放时长 <b>10.6s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 40-50</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.06 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>0-13 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.06 8.00 A 46.0 46.0 0 0 1 54.09 8.00 Z" fill="#22c55e" stroke-width="0.8"><title>14-18 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.09 8.00 A 46.0 46.0 0 0 1 54.20 8.00 Z" fill="#f59e0b" stroke-width="0.8"><title>19-24 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.20 8.00 A 46.0 46.0 0 0 1 54.78 8.01 Z" fill="#ef4444" stroke-width="0.8"><title>25-29 岁 0.2%</title></path><path d="M 54.0 54.0 L 54.78 8.01 A 46.0 46.0 0 0 1 62.14 8.73 Z" fill="#a855f7" stroke-width="0.8"><title>30-34 岁 2.6%</title></path><path d="M 54.0 54.0 L 62.14 8.73 A 46.0 46.0 0 0 1 92.80 29.28 Z" fill="#ec4899" stroke-width="0.8"><title>35-39 岁 13.1%</title></path><path d="M 54.0 54.0 L 92.80 29.28 A 46.0 46.0 0 0 1 82.98 89.73 Z" fill="#14b8a6" stroke-width="0.8"><title>40-44 岁 23.2%</title></path><path d="M 54.0 54.0 L 82.98 89.73 A 46.0 46.0 0 0 1 16.91 81.21 Z" fill="#eab308" stroke-width="0.8"><title>45-49 岁 25.8%</title></path><path d="M 54.0 54.0 L 16.91 81.21 A 46.0 46.0 0 0 1 15.58 28.70 Z" fill="#6366f1" stroke-width="0.8"><title>50-54 岁 19.3%</title></path><path d="M 54.0 54.0 L 15.58 28.70 A 46.0 46.0 0 0 1 36.42 11.49 Z" fill="#f97316" stroke-width="0.8"><title>55-59 岁 9.5%</title></path><path d="M 54.0 54.0 L 36.42 11.49 A 46.0 46.0 0 0 1 48.52 8.33 Z" fill="#84cc16" stroke-width="0.8"><title>60-64 岁 4.3%</title></path><path d="M 54.0 54.0 L 48.52 8.33 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#06b6d4" stroke-width="0.8"><title>65+ 岁 1.9%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>16.0%</b></span><span class="age-bk on">40-50 <b>49.0%</b></span><span class="age-bk">50+ <b>35.1%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>0-13 <b>0.0%</b></span><span class="age-lg"><i style="background:#22c55e"></i>14-18 <b>0.0%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>19-24 <b>0.0%</b></span><span class="age-lg"><i style="background:#ef4444"></i>25-29 <b>0.2%</b></span><span class="age-lg"><i style="background:#a855f7"></i>30-34 <b>2.6%</b></span><span class="age-lg"><i style="background:#ec4899"></i>35-39 <b>13.1%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>40-44 <b>23.2%</b></span><span class="age-lg"><i style="background:#eab308"></i>45-49 <b>25.8%</b></span><span class="age-lg"><i style="background:#6366f1"></i>50-54 <b>19.3%</b></span><span class="age-lg"><i style="background:#f97316"></i>55-59 <b>9.5%</b></span><span class="age-lg"><i style="background:#84cc16"></i>60-64 <b>4.3%</b></span><span class="age-lg"><i style="background:#06b6d4"></i>65+ <b>1.9%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="81c3434185f03f49babe658db97c55d3" data-copy-toast="已复制 MD5">📋 MD5 · 81c3434185f03f49babe658db97c55d3</button></div><div class="desc">开篇类型属于新闻播报悬念+明星达人混剪型。开篇用新闻频道形式抛出『化妆少用粉底液』话题制造悬念，随即切入演员肖涵的真实分享场景，用『脸在反光』『没打底』等口播建立产品信任。接着多位博主轮番展示无粉感清透妆效，强调妆养一体和伪素颜概念。中段插入秦岚、李颖等明星同款背书，配合直播间主播喊出买一送一的促销信息。后半段持续用博主实测和使用体验强化卖点，突出30秒提亮、不用调配、洗完脸直接用的便捷性。结尾以全场5折和库存紧张制造紧迫感引导下单。</div><div class="frames"><div class="frame"><img src="assets/bfd1b15960dcddda.jpg" alt="frame1"><div class="fcap"><div class="fname">悬念开场</div><div class="ftime">0-8s</div></div></div><div class="frame"><img src="assets/e66b006779e81f2d.jpg" alt="frame2"><div class="fcap"><div class="fname">明星种草</div><div class="ftime">8-34s</div></div></div><div class="frame"><img src="assets/222397db523f4ee1.jpg" alt="frame3"><div class="fcap"><div class="fname">达人实测</div><div class="ftime">34-45s</div></div></div><div class="frame"><img src="assets/6c7b913fe07012f7.jpg" alt="frame4"><div class="fcap"><div class="fname">促销福利</div><div class="ftime">45-70s</div></div></div><div class="frame"><img src="assets/fbfc0fcfce22e118.jpg" alt="frame5"><div class="fcap"><div class="fname">卖点轰炸</div><div class="ftime">70-98s</div></div></div></div><div data-muse-search="81c3434185f03f49babe658db97c55d3"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top5-group-label" style="margin:18px 0 10px;font-weight:600;color:#86efac">🏬 非品牌素材 Top5（按消耗降序）</div><div class="top-card" data-card-md5="4044864ff1edf88b84b7b6685c654bcc" data-card-search="4044864ff1edf88b84b7b6685c654bcc  面霜 头部类目 未填 白牌 剧情反转 开篇类型属于剧情反转+明星背书型。开篇以老夫少妻的荒诞误会剧情制造悬念，老头醒来发现老婆变年轻引发冲突，自然引出产品。接着通过多场景演示产品发泡起沫的视觉奇观，在颈部、面部、手背等部位展示即时抗皱效果。重点插入刘晓庆的推荐片段，以其冻龄形象" data-card-name="#1 面霜"><div class="cover"><img src="assets/afa2c6d6f7c448fd.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#1</span><span class="meta-pill">🏪 白牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 未填</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 剧情反转</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>4.63%</b> · CVR <b>11.84%</b> · 3s完播 <b>68.8%</b> · 播放时长 <b>28.3s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 50+</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 55.50 8.02 Z" fill="#4f8cff" stroke-width="0.8"><title>25-29 岁 0.5%</title></path><path d="M 54.0 54.0 L 55.50 8.02 A 46.0 46.0 0 0 1 58.18 8.19 Z" fill="#22c55e" stroke-width="0.8"><title>30-34 岁 0.9%</title></path><path d="M 54.0 54.0 L 58.18 8.19 A 46.0 46.0 0 0 1 63.58 9.01 Z" fill="#f59e0b" stroke-width="0.8"><title>35-39 岁 1.9%</title></path><path d="M 54.0 54.0 L 63.58 9.01 A 46.0 46.0 0 0 1 72.74 11.99 Z" fill="#ef4444" stroke-width="0.8"><title>40-44 岁 3.3%</title></path><path d="M 54.0 54.0 L 72.74 11.99 A 46.0 46.0 0 0 1 88.21 23.25 Z" fill="#a855f7" stroke-width="0.8"><title>45-49 岁 6.7%</title></path><path d="M 54.0 54.0 L 88.21 23.25 A 46.0 46.0 0 0 1 99.99 54.92 Z" fill="#ec4899" stroke-width="0.8"><title>50-54 岁 12.0%</title></path><path d="M 54.0 54.0 L 99.99 54.92 A 46.0 46.0 0 0 1 74.07 95.39 Z" fill="#14b8a6" stroke-width="0.8"><title>55-59 岁 17.5%</title></path><path d="M 54.0 54.0 L 74.07 95.39 A 46.0 46.0 0 0 1 18.09 82.75 Z" fill="#eab308" stroke-width="0.8"><title>60-64 岁 21.4%</title></path><path d="M 54.0 54.0 L 18.09 82.75 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#6366f1" stroke-width="0.8"><title>65+ 岁 35.7%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>3.3%</b></span><span class="age-bk">40-50 <b>10.0%</b></span><span class="age-bk on">50+ <b>86.7%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>25-29 <b>0.5%</b></span><span class="age-lg"><i style="background:#22c55e"></i>30-34 <b>0.9%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>35-39 <b>1.9%</b></span><span class="age-lg"><i style="background:#ef4444"></i>40-44 <b>3.3%</b></span><span class="age-lg"><i style="background:#a855f7"></i>45-49 <b>6.7%</b></span><span class="age-lg"><i style="background:#ec4899"></i>50-54 <b>12.0%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>55-59 <b>17.5%</b></span><span class="age-lg"><i style="background:#eab308"></i>60-64 <b>21.4%</b></span><span class="age-lg"><i style="background:#6366f1"></i>65+ <b>35.7%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="4044864ff1edf88b84b7b6685c654bcc" data-copy-toast="已复制 MD5">📋 MD5 · 4044864ff1edf88b84b7b6685c654bcc</button></div><div class="desc">开篇类型属于剧情反转+明星背书型。开篇以老夫少妻的荒诞误会剧情制造悬念，老头醒来发现老婆变年轻引发冲突，自然引出产品。接着通过多场景演示产品发泡起沫的视觉奇观，在颈部、面部、手背等部位展示即时抗皱效果。重点插入刘晓庆的推荐片段，以其冻龄形象为产品背书，强调国货16年品质。随后通过街头采访和用户证言建立信任氛围。结尾以国庆福利大促收尾，买一送一的超值优惠配合限时紧迫感引导下单。</div><div class="frames"><div class="frame"><img src="assets/ccb223811d972bde.jpg" alt="frame1"><div class="fcap"><div class="fname">剧情悬念开场</div><div class="ftime">0-9s</div></div></div><div class="frame"><img src="assets/27c66aa701290fd2.jpg" alt="frame2"><div class="fcap"><div class="fname">产品亮相演示</div><div class="ftime">9-18s</div></div></div><div class="frame"><img src="assets/524ff0bfe923600b.jpg" alt="frame3"><div class="fcap"><div class="fname">多场景效果展示</div><div class="ftime">18-46s</div></div></div><div class="frame"><img src="assets/c499e4029f1d4b27.jpg" alt="frame4"><div class="fcap"><div class="fname">街头采访证言</div><div class="ftime">46-65s</div></div></div><div class="frame"><img src="assets/a3454bf595914294.jpg" alt="frame5"><div class="fcap"><div class="fname">明星背书</div><div class="ftime">65-98s</div></div></div></div><div data-muse-search="4044864ff1edf88b84b7b6685c654bcc"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top-card" data-card-md5="5224f7991d94e54e4479031ed2fee538" data-card-search="5224f7991d94e54e4479031ed2fee538  面霜 头部类目 面霜 白牌 达人开篇 开篇类型属于异域揭秘悬念旁白+达人口播背书型。开篇用白袍富豪、豪车等沙特奢华画面配合“阿拉伯人为什么穿白袍”的提问制造猎奇悬念，再转到“沙特男人不接受脸上有斑的女人”，引出羊脂白玉般的肤质秘密。接着抛出“试一周没变化拉黑我”的承诺，用撕斑特" data-card-name="#2 面霜"><div class="cover"><img src="assets/a59e9d11f0519ef9.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#2</span><span class="meta-pill">🏪 白牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 面霜</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 达人开篇</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>4.70%</b> · CVR <b>12.23%</b> · 3s完播 <b>63.6%</b> · 播放时长 <b>19.6s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 50+</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.09 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>19-24 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.09 8.00 A 46.0 46.0 0 0 1 55.85 8.04 Z" fill="#22c55e" stroke-width="0.8"><title>25-29 岁 0.6%</title></path><path d="M 54.0 54.0 L 55.85 8.04 A 46.0 46.0 0 0 1 61.94 8.69 Z" fill="#f59e0b" stroke-width="0.8"><title>30-34 岁 2.1%</title></path><path d="M 54.0 54.0 L 61.94 8.69 A 46.0 46.0 0 0 1 83.52 18.72 Z" fill="#ef4444" stroke-width="0.8"><title>35-39 岁 8.3%</title></path><path d="M 54.0 54.0 L 83.52 18.72 A 46.0 46.0 0 0 1 98.24 66.60 Z" fill="#a855f7" stroke-width="0.8"><title>40-44 岁 18.3%</title></path><path d="M 54.0 54.0 L 98.24 66.60 A 46.0 46.0 0 0 1 39.14 97.53 Z" fill="#ec4899" stroke-width="0.8"><title>45-49 岁 25.8%</title></path><path d="M 54.0 54.0 L 39.14 97.53 A 46.0 46.0 0 0 1 8.75 62.30 Z" fill="#14b8a6" stroke-width="0.8"><title>50-54 岁 16.9%</title></path><path d="M 54.0 54.0 L 8.75 62.30 A 46.0 46.0 0 0 1 19.63 23.43 Z" fill="#eab308" stroke-width="0.8"><title>55-59 岁 14.5%</title></path><path d="M 54.0 54.0 L 19.63 23.43 A 46.0 46.0 0 0 1 39.40 10.38 Z" fill="#6366f1" stroke-width="0.8"><title>60-64 岁 8.3%</title></path><path d="M 54.0 54.0 L 39.40 10.38 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#f97316" stroke-width="0.8"><title>65+ 岁 5.1%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>11.1%</b></span><span class="age-bk">40-50 <b>44.1%</b></span><span class="age-bk on">50+ <b>44.8%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>19-24 <b>0.0%</b></span><span class="age-lg"><i style="background:#22c55e"></i>25-29 <b>0.6%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>30-34 <b>2.1%</b></span><span class="age-lg"><i style="background:#ef4444"></i>35-39 <b>8.3%</b></span><span class="age-lg"><i style="background:#a855f7"></i>40-44 <b>18.3%</b></span><span class="age-lg"><i style="background:#ec4899"></i>45-49 <b>25.8%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>50-54 <b>16.9%</b></span><span class="age-lg"><i style="background:#eab308"></i>55-59 <b>14.5%</b></span><span class="age-lg"><i style="background:#6366f1"></i>60-64 <b>8.3%</b></span><span class="age-lg"><i style="background:#f97316"></i>65+ <b>5.1%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="5224f7991d94e54e4479031ed2fee538" data-copy-toast="已复制 MD5">📋 MD5 · 5224f7991d94e54e4479031ed2fee538</button></div><div class="desc">开篇类型属于异域揭秘悬念旁白+达人口播背书型。开篇用白袍富豪、豪车等沙特奢华画面配合“阿拉伯人为什么穿白袍”的提问制造猎奇悬念，再转到“沙特男人不接受脸上有斑的女人”，引出羊脂白玉般的肤质秘密。接着抛出“试一周没变化拉黑我”的承诺，用撕斑特效和满脸斑点特写放大色斑痛点。重点通过达人阳阳问答强调产品“不是淡斑霜”，配合上脸涂抹、婆婆照镜惊喜和街头采访建立信任。结尾讲熊果苷、光果甘草成分与工厂直发，用周年庆一折、买一送一和加赠精华液引导进直播间。</div><div class="frames"><div class="frame"><img src="assets/82d3bdf8dbf8ef08.jpg" alt="frame1"><div class="fcap"><div class="fname">开篇悬念</div><div class="ftime">0-13s</div></div></div><div class="frame"><img src="assets/855dda49466f7ba3.jpg" alt="frame2"><div class="fcap"><div class="fname">痛点引入</div><div class="ftime">13-32s</div></div></div><div class="frame"><img src="assets/c6d459d63e87bf86.jpg" alt="frame3"><div class="fcap"><div class="fname">效果对比</div><div class="ftime">32-51s</div></div></div><div class="frame"><img src="assets/a802a23407ed87a8.jpg" alt="frame4"><div class="fcap"><div class="fname">达人种草</div><div class="ftime">51-63s</div></div></div><div class="frame"><img src="assets/a59f15b9a243d71b.jpg" alt="frame5"><div class="fcap"><div class="fname">限时优惠</div><div class="ftime">63-75s</div></div></div></div><div data-muse-search="5224f7991d94e54e4479031ed2fee538"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top-card" data-card-md5="ac4bad93bf06c57eb0554d9c36addd0e" data-card-search="ac4bad93bf06c57eb0554d9c36addd0e  面霜 头部类目 未填 白牌 痛点对比 开篇类型属于痛点对比+科普教育型。开篇用额头密集闭口特写配合痤疮丙酸杆菌显微画面，制造强视觉冲击引发关注。接着以妈妈愧疚口吻引出产品，展示白百何推荐背书增加信任。重点讲解草本配方、积雪草水杨酸、透皮技术等核心成分卖点，强调青少年专研定位。中" data-card-name="#3 面霜"><div class="cover"><img src="assets/ec75e70e4caacefb.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#3</span><span class="meta-pill">🏪 白牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 未填</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 痛点对比</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>1.10%</b> · CVR <b>5.45%</b> · 3s完播 <b>29.9%</b> · 播放时长 <b>6.5s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 40-50</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.23 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>0-13 岁 0.1%</title></path><path d="M 54.0 54.0 L 54.23 8.00 A 46.0 46.0 0 0 1 54.29 8.00 Z" fill="#22c55e" stroke-width="0.8"><title>14-18 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.29 8.00 A 46.0 46.0 0 0 1 54.92 8.01 Z" fill="#f59e0b" stroke-width="0.8"><title>19-24 岁 0.2%</title></path><path d="M 54.0 54.0 L 54.92 8.01 A 46.0 46.0 0 0 1 56.43 8.06 Z" fill="#ef4444" stroke-width="0.8"><title>25-29 岁 0.5%</title></path><path d="M 54.0 54.0 L 56.43 8.06 A 46.0 46.0 0 0 1 68.02 10.19 Z" fill="#a855f7" stroke-width="0.8"><title>30-34 岁 4.1%</title></path><path d="M 54.0 54.0 L 68.02 10.19 A 46.0 46.0 0 0 1 95.36 74.13 Z" fill="#ec4899" stroke-width="0.8"><title>35-39 岁 27.3%</title></path><path d="M 54.0 54.0 L 95.36 74.13 A 46.0 46.0 0 0 1 14.22 77.09 Z" fill="#14b8a6" stroke-width="0.8"><title>40-44 岁 34.4%</title></path><path d="M 54.0 54.0 L 14.22 77.09 A 46.0 46.0 0 0 1 23.17 19.86 Z" fill="#eab308" stroke-width="0.8"><title>45-49 岁 21.7%</title></path><path d="M 54.0 54.0 L 23.17 19.86 A 46.0 46.0 0 0 1 40.75 9.95 Z" fill="#6366f1" stroke-width="0.8"><title>50-54 岁 7.0%</title></path><path d="M 54.0 54.0 L 40.75 9.95 A 46.0 46.0 0 0 1 47.38 8.48 Z" fill="#f97316" stroke-width="0.8"><title>55-59 岁 2.4%</title></path><path d="M 54.0 54.0 L 47.38 8.48 A 46.0 46.0 0 0 1 51.26 8.08 Z" fill="#84cc16" stroke-width="0.8"><title>60-64 岁 1.4%</title></path><path d="M 54.0 54.0 L 51.26 8.08 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#06b6d4" stroke-width="0.8"><title>65+ 岁 0.9%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>32.2%</b></span><span class="age-bk on">40-50 <b>56.1%</b></span><span class="age-bk">50+ <b>11.7%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>0-13 <b>0.1%</b></span><span class="age-lg"><i style="background:#22c55e"></i>14-18 <b>0.0%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>19-24 <b>0.2%</b></span><span class="age-lg"><i style="background:#ef4444"></i>25-29 <b>0.5%</b></span><span class="age-lg"><i style="background:#a855f7"></i>30-34 <b>4.1%</b></span><span class="age-lg"><i style="background:#ec4899"></i>35-39 <b>27.3%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>40-44 <b>34.4%</b></span><span class="age-lg"><i style="background:#eab308"></i>45-49 <b>21.7%</b></span><span class="age-lg"><i style="background:#6366f1"></i>50-54 <b>7.0%</b></span><span class="age-lg"><i style="background:#f97316"></i>55-59 <b>2.4%</b></span><span class="age-lg"><i style="background:#84cc16"></i>60-64 <b>1.4%</b></span><span class="age-lg"><i style="background:#06b6d4"></i>65+ <b>0.9%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="ac4bad93bf06c57eb0554d9c36addd0e" data-copy-toast="已复制 MD5">📋 MD5 · ac4bad93bf06c57eb0554d9c36addd0e</button></div><div class="desc">开篇类型属于痛点对比+科普教育型。开篇用额头密集闭口特写配合痤疮丙酸杆菌显微画面，制造强视觉冲击引发关注。接着以妈妈愧疚口吻引出产品，展示白百何推荐背书增加信任。重点讲解草本配方、积雪草水杨酸、透皮技术等核心成分卖点，强调青少年专研定位。中段由护理老师出镜进行危害警示教育，强调不及时处理会留下永久痘印痘坑，建立紧迫感。展示多位不同痘痘类型青少年案例，列举12种草本植物成分强化温和专业形象。结尾推出27周年大促、厂家直发包邮、正装免费试用7天等福利机制引导转化。</div><div class="frames"><div class="frame"><img src="assets/3d2846d24fd31c0d.jpg" alt="frame1"><div class="fcap"><div class="fname">痛点引入</div><div class="ftime">0-9s</div></div></div><div class="frame"><img src="assets/e437fcce8b3c2879.jpg" alt="frame2"><div class="fcap"><div class="fname">案例展示</div><div class="ftime">10-17s</div></div></div><div class="frame"><img src="assets/e67041d05f6d66d5.jpg" alt="frame3"><div class="fcap"><div class="fname">情感铺垫</div><div class="ftime">18-22s</div></div></div><div class="frame"><img src="assets/14bb720ccfbf45b4.jpg" alt="frame4"><div class="fcap"><div class="fname">产品亮相</div><div class="ftime">23-33s</div></div></div><div class="frame"><img src="assets/718b6bae20579d5a.jpg" alt="frame5"><div class="fcap"><div class="fname">卖点轰炸</div><div class="ftime">34-53s</div></div></div></div><div data-muse-search="ac4bad93bf06c57eb0554d9c36addd0e"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top-card" data-card-md5="6505a1addec6591e226ddb6864f2fd98" data-card-search="6505a1addec6591e226ddb6864f2fd98  面霜 头部类目 未填 白牌 痛点对比 开篇类型属于痛点对比+母女真人背书型。开篇达人托腮强调法令纹让人老十岁，引出60岁母亲无美颜出镜作为反差案例。接着辟谣胶原蛋白无法去法令纹，通过手指按压面部演示苹果肌下垂、鼻基底塌陷的形成原理。随后从细胞层面解释衰老根源，指出普通水乳精华只" data-card-name="#4 面霜"><div class="cover"><img src="assets/6b23eefff1105c72.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#4</span><span class="meta-pill">🏪 白牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 未填</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 痛点对比</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>7.73%</b> · CVR <b>6.49%</b> · 3s完播 <b>48.5%</b> · 播放时长 <b>15.8s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 50+</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.12 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>0-13 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.12 8.00 A 46.0 46.0 0 0 1 54.17 8.00 Z" fill="#22c55e" stroke-width="0.8"><title>14-18 岁 0.0%</title></path><path d="M 54.0 54.0 L 54.17 8.00 A 46.0 46.0 0 0 1 54.52 8.00 Z" fill="#f59e0b" stroke-width="0.8"><title>19-24 岁 0.1%</title></path><path d="M 54.0 54.0 L 54.52 8.00 A 46.0 46.0 0 0 1 55.30 8.02 Z" fill="#ef4444" stroke-width="0.8"><title>25-29 岁 0.3%</title></path><path d="M 54.0 54.0 L 55.30 8.02 A 46.0 46.0 0 0 1 58.13 8.19 Z" fill="#a855f7" stroke-width="0.8"><title>30-34 岁 1.0%</title></path><path d="M 54.0 54.0 L 58.13 8.19 A 46.0 46.0 0 0 1 67.83 10.13 Z" fill="#ec4899" stroke-width="0.8"><title>35-39 岁 3.4%</title></path><path d="M 54.0 54.0 L 67.83 10.13 A 46.0 46.0 0 0 1 90.84 26.45 Z" fill="#14b8a6" stroke-width="0.8"><title>40-44 岁 9.9%</title></path><path d="M 54.0 54.0 L 90.84 26.45 A 46.0 46.0 0 0 1 94.61 75.60 Z" fill="#eab308" stroke-width="0.8"><title>45-49 岁 18.0%</title></path><path d="M 54.0 54.0 L 94.61 75.60 A 46.0 46.0 0 0 1 41.33 98.22 Z" fill="#6366f1" stroke-width="0.8"><title>50-54 岁 21.7%</title></path><path d="M 54.0 54.0 L 41.33 98.22 A 46.0 46.0 0 0 1 8.21 58.36 Z" fill="#f97316" stroke-width="0.8"><title>55-59 岁 19.1%</title></path><path d="M 54.0 54.0 L 8.21 58.36 A 46.0 46.0 0 0 1 22.26 20.71 Z" fill="#84cc16" stroke-width="0.8"><title>60-64 岁 14.4%</title></path><path d="M 54.0 54.0 L 22.26 20.71 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#06b6d4" stroke-width="0.8"><title>65+ 岁 12.1%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>4.9%</b></span><span class="age-bk">40-50 <b>27.9%</b></span><span class="age-bk on">50+ <b>67.2%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>0-13 <b>0.0%</b></span><span class="age-lg"><i style="background:#22c55e"></i>14-18 <b>0.0%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>19-24 <b>0.1%</b></span><span class="age-lg"><i style="background:#ef4444"></i>25-29 <b>0.3%</b></span><span class="age-lg"><i style="background:#a855f7"></i>30-34 <b>1.0%</b></span><span class="age-lg"><i style="background:#ec4899"></i>35-39 <b>3.4%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>40-44 <b>9.9%</b></span><span class="age-lg"><i style="background:#eab308"></i>45-49 <b>18.0%</b></span><span class="age-lg"><i style="background:#6366f1"></i>50-54 <b>21.7%</b></span><span class="age-lg"><i style="background:#f97316"></i>55-59 <b>19.1%</b></span><span class="age-lg"><i style="background:#84cc16"></i>60-64 <b>14.4%</b></span><span class="age-lg"><i style="background:#06b6d4"></i>65+ <b>12.1%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="6505a1addec6591e226ddb6864f2fd98" data-copy-toast="已复制 MD5">📋 MD5 · 6505a1addec6591e226ddb6864f2fd98</button></div><div class="desc">开篇类型属于痛点对比+母女真人背书型。开篇达人托腮强调法令纹让人老十岁，引出60岁母亲无美颜出镜作为反差案例。接着辟谣胶原蛋白无法去法令纹，通过手指按压面部演示苹果肌下垂、鼻基底塌陷的形成原理。随后从细胞层面解释衰老根源，指出普通水乳精华只是表面安抚。重点展示『六维网雕』产品，强调瑞士技术背景和高端定制属性，演示睡前点涂用法。结尾引导粉丝进直播间领取正装福利，预告现场上脸效果展示。</div><div class="frames"><div class="frame"><img src="assets/e4627ef4c2eee721.jpg" alt="frame1"><div class="fcap"><div class="fname">痛点引入</div><div class="ftime">0-4s</div></div></div><div class="frame"><img src="assets/d2617fca2e2ec29e.jpg" alt="frame2"><div class="fcap"><div class="fname">案例背书</div><div class="ftime">4-22s</div></div></div><div class="frame"><img src="assets/9cbdedbb5015ed0f.jpg" alt="frame3"><div class="fcap"><div class="fname">痛点演示</div><div class="ftime">23-41s</div></div></div><div class="frame"><img src="assets/661d59187115d653.jpg" alt="frame4"><div class="fcap"><div class="fname">原理讲解</div><div class="ftime">42-67s</div></div></div><div class="frame"><img src="assets/3d46e59c9a608eb4.jpg" alt="frame5"><div class="fcap"><div class="fname">产品亮相</div><div class="ftime">68-131s</div></div></div></div><div data-muse-search="6505a1addec6591e226ddb6864f2fd98"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div><div class="top-card" data-card-md5="8c364fa43a010ac1b28ad661444d29f4" data-card-search="8c364fa43a010ac1b28ad661444d29f4  面霜 头部类目 未填 白牌 剧情反转 开篇类型属于家庭反差剧情+明星背书促销型。开篇用东北话家庭对话切入，丈夫嫌妻子接孩子不收拾、满脸皱纹，旁边的婆婆却皮肤紧致，妻子还被人误认作婆婆的妈，形成强反差。接着婆婆当场用水洗脸自证素颜，顺势拿出零姿美白祛斑抗皱霜给儿媳点涂，带出不卡粉" data-card-name="#5 面霜"><div class="cover"><img src="assets/4bc030f1f992ad8b.jpg" alt="cover"></div><div class="info"><div class="head"><span class="rank">#5</span><span class="meta-pill">🏪 白牌</span><span class="meta-pill">📦 头部类目</span><span class="meta-pill">🛒 面霜</span><span class="meta-pill">🧴 未填</span><span class="meta-pill" style="color:#94a3b8;border-color:#94a3b866">🏛 非白达</span><span class="meta-pill" style="color:#fbbf24;border-color:rgba(251,191,36,.4)">🎬 剧情反转</span></div><div class="metrics-row">消耗 <b>—</b> · 增长量 <b>—</b> · CTR <b>5.06%</b> · CVR <b>9.27%</b> · 3s完播 <b>72.3%</b> · 播放时长 <b>32.6s</b></div><details class="age-pie"><summary>🎂 转化人群年龄分布　<span class="age-sum-tag">主力 50+</span></summary><div class="age-body"><svg class="age-svg" viewBox="0 0 108 108" width="108" height="108"><path d="M 54.0 54.0 L 54.00 8.00 A 46.0 46.0 0 0 1 54.52 8.00 Z" fill="#4f8cff" stroke-width="0.8"><title>0-13 岁 0.2%</title></path><path d="M 54.0 54.0 L 54.52 8.00 A 46.0 46.0 0 0 1 54.66 8.00 Z" fill="#22c55e" stroke-width="0.8"><title>14-18 岁 0.1%</title></path><path d="M 54.0 54.0 L 54.66 8.00 A 46.0 46.0 0 0 1 55.79 8.03 Z" fill="#f59e0b" stroke-width="0.8"><title>19-24 岁 0.4%</title></path><path d="M 54.0 54.0 L 55.79 8.03 A 46.0 46.0 0 0 1 57.12 8.11 Z" fill="#ef4444" stroke-width="0.8"><title>25-29 岁 0.5%</title></path><path d="M 54.0 54.0 L 57.12 8.11 A 46.0 46.0 0 0 1 59.94 8.38 Z" fill="#a855f7" stroke-width="0.8"><title>30-34 岁 1.0%</title></path><path d="M 54.0 54.0 L 59.94 8.38 A 46.0 46.0 0 0 1 66.97 9.87 Z" fill="#ec4899" stroke-width="0.8"><title>35-39 岁 2.5%</title></path><path d="M 54.0 54.0 L 66.97 9.87 A 46.0 46.0 0 0 1 80.45 16.37 Z" fill="#14b8a6" stroke-width="0.8"><title>40-44 岁 5.2%</title></path><path d="M 54.0 54.0 L 80.45 16.37 A 46.0 46.0 0 0 1 97.50 39.05 Z" fill="#eab308" stroke-width="0.8"><title>45-49 岁 10.0%</title></path><path d="M 54.0 54.0 L 97.50 39.05 A 46.0 46.0 0 0 1 89.88 82.78 Z" fill="#6366f1" stroke-width="0.8"><title>50-54 岁 16.0%</title></path><path d="M 54.0 54.0 L 89.88 82.78 A 46.0 46.0 0 0 1 35.18 95.97 Z" fill="#f97316" stroke-width="0.8"><title>55-59 岁 20.9%</title></path><path d="M 54.0 54.0 L 35.18 95.97 A 46.0 46.0 0 0 1 8.88 45.04 Z" fill="#84cc16" stroke-width="0.8"><title>60-64 岁 21.4%</title></path><path d="M 54.0 54.0 L 8.88 45.04 A 46.0 46.0 0 0 1 54.00 8.00 Z" fill="#06b6d4" stroke-width="0.8"><title>65+ 岁 21.9%</title></path></svg><div class="age-right"><div class="age-bks"><span class="age-bk">40- <b>4.5%</b></span><span class="age-bk">40-50 <b>15.2%</b></span><span class="age-bk on">50+ <b>80.3%</b></span></div><div class="age-legend"><span class="age-lg"><i style="background:#4f8cff"></i>0-13 <b>0.2%</b></span><span class="age-lg"><i style="background:#22c55e"></i>14-18 <b>0.1%</b></span><span class="age-lg"><i style="background:#f59e0b"></i>19-24 <b>0.4%</b></span><span class="age-lg"><i style="background:#ef4444"></i>25-29 <b>0.5%</b></span><span class="age-lg"><i style="background:#a855f7"></i>30-34 <b>1.0%</b></span><span class="age-lg"><i style="background:#ec4899"></i>35-39 <b>2.5%</b></span><span class="age-lg"><i style="background:#14b8a6"></i>40-44 <b>5.2%</b></span><span class="age-lg"><i style="background:#eab308"></i>45-49 <b>10.0%</b></span><span class="age-lg"><i style="background:#6366f1"></i>50-54 <b>16.0%</b></span><span class="age-lg"><i style="background:#f97316"></i>55-59 <b>20.9%</b></span><span class="age-lg"><i style="background:#84cc16"></i>60-64 <b>21.4%</b></span><span class="age-lg"><i style="background:#06b6d4"></i>65+ <b>21.9%</b></span></div></div></div></details><div class="md5-actions"><button class="md5-action" data-hook-copy="8c364fa43a010ac1b28ad661444d29f4" data-copy-toast="已复制 MD5">📋 MD5 · 8c364fa43a010ac1b28ad661444d29f4</button></div><div class="desc">开篇类型属于家庭反差剧情+明星背书促销型。开篇用东北话家庭对话切入，丈夫嫌妻子接孩子不收拾、满脸皱纹，旁边的婆婆却皮肤紧致，妻子还被人误认作婆婆的妈，形成强反差。接着婆婆当场用水洗脸自证素颜，顺势拿出零姿美白祛斑抗皱霜给儿媳点涂，带出不卡粉、不脱妆。重点展示飞机舱、商场、颈纹、手背老年斑等多场景“厚涂一擦变年轻”的即时对比，配合旁人惊叹。随后刘晓庆多次出镜背书，强调周年庆拍一发二、全场一折、活动后涨价下架。结尾以酒店闺蜜种草和达人开箱双十一福利引导囤货下单。</div><div class="frames"><div class="frame"><img src="assets/ffe3fcb77e0a76ed.jpg" alt="frame1"><div class="fcap"><div class="fname">开篇悬念</div><div class="ftime">0-20s</div></div></div><div class="frame"><img src="assets/0712d206857ba453.jpg" alt="frame2"><div class="fcap"><div class="fname">剧情反转</div><div class="ftime">20-30s</div></div></div><div class="frame"><img src="assets/4c857014ccaaa014.jpg" alt="frame3"><div class="fcap"><div class="fname">产品亮相</div><div class="ftime">30-46s</div></div></div><div class="frame"><img src="assets/fb3b9b8368f51d7f.jpg" alt="frame4"><div class="fcap"><div class="fname">效果对比</div><div class="ftime">47-77s</div></div></div><div class="frame"><img src="assets/5291bde8ca377233.jpg" alt="frame5"><div class="fcap"><div class="fname">卖点轰炸</div><div class="ftime">78-119s</div></div></div></div><div data-muse-search="8c364fa43a010ac1b28ad661444d29f4"><button class="hp-btn" disabled title="等待对应 Skill 发布">复制技能标记并打开妙思</button></div></div></div>
+  </section>
+</div>
+
+<div class="footer">素材解析台 · 面霜 · 20261221 · 对外版（脱敏）</div>
+<div id="_tip"></div>
+<script>
+// 复制按钮事件代理
+(function(){
+  var themeBtn=document.getElementById("themeToggle"),saved="";
+  try{saved=localStorage.getItem("stmc-report-theme")||"";}catch(_){}
+  document.documentElement.dataset.theme=saved==="dark"?"dark":"light";
+  function syncTheme(){if(themeBtn)themeBtn.textContent=document.documentElement.dataset.theme==="light"?"☾ 整体深色":"☀ 整体亮色";}
+  if(themeBtn)themeBtn.onclick=function(){var light=document.documentElement.dataset.theme!=="light";document.documentElement.dataset.theme=light?"light":"dark";try{localStorage.setItem("stmc-report-theme",light?"light":"dark");}catch(_){}syncTheme();};
+  syncTheme();
+  var md5Form=document.getElementById("detailMd5Form"),md5Input=document.getElementById("detailMd5Input");
+  if(md5Form)md5Form.onsubmit=function(e){
+    e.preventDefault();
+    var q=(md5Input.value||"").trim().toLowerCase();
+    var cards=Array.prototype.slice.call(document.querySelectorAll(".top-card[data-card-md5]"));
+    cards.forEach(function(card){card.hidden=false;card.classList.remove("md5-hit");});
+    if(!q)return;
+    var hits=cards.filter(function(card){return (card.getAttribute("data-card-md5")||"").toLowerCase().indexOf(q)!==-1;});
+    if(!hits.length){
+      var tip=document.getElementById("_tip");tip.textContent="本类型 10 条代表素材中未找到该 MD5";
+      tip.className="ok";tip.style.display="block";clearTimeout(window._tipT);
+      window._tipT=setTimeout(function(){tip.style.display="none";},2200);return;
+    }
+    cards.forEach(function(card){card.hidden=hits.indexOf(card)===-1;});
+    hits[0].classList.add("md5-hit");hits[0].scrollIntoView({behavior:"smooth",block:"center"});
+  };
+  // 方法论区集中检索：md5 / 客户 / 品类 / 开篇类型 / 脚本关键词 → 同页直接跳到视频卡
+  var mForm=document.getElementById("methSearchForm"),mInput=document.getElementById("methSearchInput"),
+      mRes=document.getElementById("methSearchRes"),mReset=document.getElementById("methSearchReset");
+  function methClear(){
+    var cards=document.querySelectorAll(".top-card[data-card-md5]");
+    Array.prototype.forEach.call(cards,function(c){c.hidden=false;c.classList.remove("md5-hit");});
+    if(mRes)mRes.textContent="";
+  }
+  if(mForm)mForm.onsubmit=function(e){
+    e.preventDefault();
+    var q=(mInput.value||"").trim().toLowerCase();
+    var cards=Array.prototype.slice.call(document.querySelectorAll(".top-card[data-card-md5]"));
+    cards.forEach(function(c){c.hidden=false;c.classList.remove("md5-hit");});
+    if(!q){if(mRes)mRes.textContent="";return;}
+    var hits=cards.filter(function(c){
+      var blob=((c.getAttribute("data-card-search")||"")+" "+(c.getAttribute("data-card-md5")||"")).toLowerCase();
+      return blob.indexOf(q)!==-1;
+    });
+    if(!hits.length){
+      if(mRes)mRes.textContent="未找到匹配的代表素材（本页展示品牌/非品牌各 Top5）";
+      return;
+    }
+    cards.forEach(function(c){c.hidden=hits.indexOf(c)===-1;});
+    hits[0].classList.add("md5-hit");hits[0].scrollIntoView({behavior:"smooth",block:"center"});
+    if(mRes)mRes.textContent="命中 "+hits.length+" 条，已定位第 1 条："+(hits[0].getAttribute("data-card-name")||"");
+  };
+  if(mReset)mReset.onclick=function(){if(mInput)mInput.value="";methClear();};
+})();
+document.addEventListener("click", function(e){
+  var btn = e.target.closest("[data-hook-copy]");
+  if(!btn) return;
+  e.preventDefault();
+  var txt = btn.getAttribute("data-hook-copy") || "";
+  var ta = document.createElement("textarea");
+  ta.innerHTML = txt;
+  var decoded = ta.value;
+  function ok(){
+    var t = document.getElementById("_tip");
+    t.textContent = "✓ " + (btn.getAttribute("data-copy-toast") || "已复制黄金 3s prompt");
+    t.className = "ok"; t.style.display = "block";
+    clearTimeout(window._tipT);
+    window._tipT = setTimeout(function(){ t.style.display="none"; }, 1800);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(decoded).then(ok);
+  } else {
+    var t2 = document.createElement("textarea");
+    t2.value = decoded; t2.style.position="fixed"; t2.style.opacity="0";
+    document.body.appendChild(t2); t2.select();
+    try { document.execCommand("copy"); ok(); } catch(_){}
+    document.body.removeChild(t2);
+  }
+});
+</script>
+<script src="muse/report.js" defer data-muse-widget></script>
+<!-- stmc-report-analytics:start --><script>
+(function () {
+  "use strict";
+  const measurementId = "G-7HT3YLFP02";
+  const host = location.hostname.toLowerCase();
+  if (!/^https?:$/.test(location.protocol) || host === "localhost" || !host.includes(".") ||
+      /^[\d.]+$/.test(host) || host.endsWith(".local") || host.endsWith(".woa.com") ||
+      navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+  if (window.__stmcReportAnalytics) return;
+  window.__stmcReportAnalytics = true;
+  const storageKey = "stmc-report-analytics-consent-v1:" + measurementId;
+  const dateMatch = location.pathname.match(/\/(\d{8})(?:[^/]*)(?:\/|$)/);
+  const reportDate = dateMatch ? dateMatch[1] : "archive";
+  const file = location.pathname.split("/").pop() || "index.html";
+  const pageType = file.startsWith("cat_") ? "category" : file.startsWith("type_") ? "opening" :
+    file === "full.html" ? "full" : "index";
+  const safeLocation = location.origin + location.pathname;
+  let started = false;
+  let timer = null;
+  let pendingSeconds = 0;
+  let checkpoint = 0;
+  let lastActivity = 0;
+  let panel;
+
+  function remember(value) {
+    try { localStorage.setItem(storageKey, value); } catch (_) {}
+  }
+  function send(name, params) {
+    if (!started) return;
+    window.gtag("event", name, Object.assign({send_to: measurementId, report_date: reportDate,
+      page_type: pageType, page_location: safeLocation, page_referrer: "",
+      page_title: "素材周报 · " + reportDate + " · " + pageType}, params));
+  }
+  function tick(flush) {
+    const now = performance.now();
+    if (started && !document.hidden && document.hasFocus()) {
+      pendingSeconds += Math.max(0, Math.min(now, lastActivity + 60000) - checkpoint) / 1000;
+    }
+    checkpoint = now;
+    if (started && pendingSeconds >= 1 && (flush || pendingSeconds >= 15)) {
+      const seconds = Math.floor(pendingSeconds);
+      pendingSeconds -= seconds;
+      send("report_engagement", {active_seconds: seconds});
+    }
+  }
+  function activity() {
+    tick(false);
+    lastActivity = performance.now();
+  }
+  function start() {
+    if (started) return;
+    started = true;
+    checkpoint = lastActivity = performance.now();
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag("consent", "default", {analytics_storage: "granted", ad_storage: "denied",
+      ad_user_data: "denied", ad_personalization: "denied"});
+    window.gtag("set", {send_page_view: false, page_location: safeLocation, page_referrer: "",
+      page_title: "素材周报 · " + reportDate + " · " + pageType,
+      allow_google_signals: false, allow_ad_personalization_signals: false});
+    window.gtag("js", new Date());
+    window.gtag("config", measurementId, {send_page_view: false,
+      allow_google_signals: false, allow_ad_personalization_signals: false,
+      page_location: safeLocation, page_referrer: "", page_title: "素材周报 · " + reportDate + " · " + pageType});
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+    script.referrerPolicy = "no-referrer";
+    document.head.appendChild(script);
+    send("report_view", {});
+    timer = setInterval(function () { tick(false); }, 5000);
+  }
+  function stop() {
+    if (started) {
+      window.gtag("consent", "update", {analytics_storage: "denied", ad_storage: "denied",
+        ad_user_data: "denied", ad_personalization: "denied"});
+      window["ga-disable-" + measurementId] = true;
+    }
+    started = false;
+    pendingSeconds = 0;
+    clearInterval(timer);
+  }
+  const control = document.createElement("button");
+  control.type = "button";
+  control.textContent = "阅读统计设置";
+  control.style.cssText = "position:fixed;bottom:8px;right:12px;z-index:9998;font:11px/1.5 sans-serif;background:#fff;color:#59554d;border:1px solid #d6d0c4;border-radius:6px;padding:4px 8px;cursor:pointer";
+  control.addEventListener("click", function () { panel.hidden = false; });
+  panel = document.createElement("section");
+  panel.setAttribute("aria-label", "阅读统计选择");
+  panel.style.cssText = "position:fixed;bottom:40px;right:12px;left:auto;z-index:9999;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:16px;border:1px solid #d6d0c4;border-radius:12px;background:#fffdf8;color:#3e3b34;font:13px/1.6 sans-serif;box-shadow:0 6px 24px #0002";
+  const text = document.createElement("p");
+  text.style.margin = "0 0 12px";
+  text.textContent = "是否允许使用 Google Analytics 统计本周报的阅读、点击及有效停留时长？会使用统计 Cookie 并向 Google 发送访问事件；不发送素材内容、金额或搜索词。拒绝不影响阅读，可随时在此关闭。";
+  panel.appendChild(text);
+  [["允许统计", "granted"], ["不统计 / 关闭", "denied"]].forEach(function (option) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option[0];
+    button.style.cssText = "font:inherit;padding:6px 10px;margin-right:8px;background:#f3eee5;color:#3e3b34;border:1px solid #d6d0c4;border-radius:6px;cursor:pointer";
+    button.addEventListener("click", function () {
+      remember(option[1]);
+      if (option[1] === "granted") {
+        window["ga-disable-" + measurementId] = false;
+        if (window.gtag) window.gtag("consent", "update", {analytics_storage: "granted",
+          ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"});
+        start();
+      } else stop();
+      panel.hidden = true;
+    });
+    panel.appendChild(button);
+  });
+  document.body.appendChild(panel);
+  document.body.appendChild(control);
+  let consent = "";
+  try { consent = localStorage.getItem(storageKey) || ""; } catch (_) {}
+  panel.hidden = consent === "granted" || consent === "denied";
+  if (consent === "granted") start();
+
+  ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (event) {
+    document.addEventListener(event, activity, {passive: true});
+  });
+  window.addEventListener("blur", function () { tick(true); });
+  window.addEventListener("focus", function () { checkpoint = lastActivity = performance.now(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      checkpoint = performance.now();
+      tick(true);
+    } else checkpoint = lastActivity = performance.now();
+  });
+  window.addEventListener("pagehide", function () { tick(true); });
+  document.addEventListener("click", function (event) {
+    const target = event.target;
+    if (!target || !target.closest || panel.contains(target) || target === control) return;
+    const link = target.closest("a[href]");
+    const button = target.closest("button,[role=button]");
+    if (link) {
+      let kind = "navigation";
+      if (link.hasAttribute("download")) kind = "download";
+      else if (/\.(mp4|webm|mov)(?:[?#]|$)/i.test(link.getAttribute("href") || "")) kind = "video";
+      send("report_click", {click_type: kind});
+    } else if (button) send("report_click", {click_type: "button"});
+  });
+  document.addEventListener("play", function (event) {
+    if (event.target && event.target.tagName === "VIDEO") send("report_video_play", {});
+  }, true);
+})();
+
+</script><!-- stmc-report-analytics:end --></body></html>
